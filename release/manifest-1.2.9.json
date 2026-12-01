@@ -1,9 +1,9 @@
 {
   "version": "1.2.9",
   "archive": "email-required-to-download-1.2.9.zip",
-  "sha256": "1c9e22ad20266a0d21bf72c544fb8c7cd8a2b8426c235a4147324f68ef92b6b2",
+  "sha256": "d4c96a469912891244026e8bc96fd8dfea09cdfbd2584e894c29c01e175b72ae",
   "files": {
-    "README.md": "80edd8711b5e02b8b2467f3e2434db4ef2049a86333634be506f527b65327fd6",
+    "README.md": "53af842822ed095e79ccb249d9fbada5458ed6aedbae37d6868261531e21a3ce",
     "assets/css/admin.css": "66ae5dc8e71dca89c71733ecd26384c2759bae142496e9565106b6e572185312",
     "assets/css/frontend.css": "263178b0afe726da7105bb14b7ea0ea086cab847ca3d127ec87e6cc42809a5e7",
     "assets/js/admin.js": "eaf1ff5fed98e4a4c2c1c65f7dd4b7f665fc9222ea49843d03a146959786b368",
