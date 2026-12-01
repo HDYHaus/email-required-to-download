@@ -106,30 +106,162 @@ class ERD_Activator {
 		);
 
 		update_option( 'erd_settings', $settings, false );
-		self::ensure_protected_directory();
+		$storage_ready = self::ensure_protected_directory();
+		if ( $storage_ready ) {
+			$storage_ready = self::migrate_legacy_protected_files( $files_table );
+		}
 		self::migrate_offer_files( $offers_table, $files_table );
-		update_option( 'erd_db_version', ERD_DB_VERSION, false );
+		update_option( 'erd_protected_migration_failed', ! $storage_ready, false );
+		if ( $storage_ready ) {
+			update_option( 'erd_db_version', ERD_DB_VERSION, false );
+		}
 	}
 
 	public static function protected_dir() {
-		return trailingslashit( WP_CONTENT_DIR ) . 'erd-protected';
+		$uploads = wp_upload_dir( null, false );
+		if ( ! empty( $uploads['error'] ) || empty( $uploads['basedir'] ) ) {
+			return false;
+		}
+
+		return trailingslashit( $uploads['basedir'] ) . 'email-required-to-download/protected';
+	}
+
+	public static function protected_url() {
+		$uploads = wp_upload_dir( null, false );
+		if ( ! empty( $uploads['error'] ) || empty( $uploads['baseurl'] ) ) {
+			return '';
+		}
+
+		return trailingslashit( $uploads['baseurl'] ) . 'email-required-to-download/protected';
 	}
 
 	public static function ensure_protected_directory() {
 		$dir = self::protected_dir();
-		if ( ! wp_mkdir_p( $dir ) ) {
+		if ( ! $dir || ! wp_mkdir_p( $dir ) ) {
 			return false;
 		}
 
 		if ( ! file_exists( trailingslashit( $dir ) . 'index.php' ) ) {
-			file_put_contents( trailingslashit( $dir ) . 'index.php', "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			if ( false === file_put_contents( trailingslashit( $dir ) . 'index.php', "<?php\n// Silence is golden.\n" ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+				return false;
+			}
 		}
 
 		if ( ! file_exists( trailingslashit( $dir ) . '.htaccess' ) ) {
-			file_put_contents( trailingslashit( $dir ) . '.htaccess', "Deny from all\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			if ( false === file_put_contents( trailingslashit( $dir ) . '.htaccess', "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder Allow,Deny\nDeny from all\n</IfModule>\n" ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+				return false;
+			}
 		}
 
 		return $dir;
+	}
+
+	/**
+	 * Move files from the legacy wp-content location into uploads and update rows.
+	 *
+	 * WP_CONTENT_DIR is used only to locate files created by older plugin versions.
+	 * New storage paths always come from wp_upload_dir().
+	 *
+	 * @param string $files_table Offer files table name.
+	 * @return bool Whether all legacy files were migrated.
+	 */
+	private static function migrate_legacy_protected_files( $files_table ) {
+		global $wpdb;
+
+		$legacy_dir = trailingslashit( WP_CONTENT_DIR ) . 'erd-protected';
+		$new_dir    = self::protected_dir();
+		$old_real   = realpath( $legacy_dir );
+		$new_real   = realpath( $new_dir );
+		if ( ! $new_real ) {
+			return false;
+		}
+
+		$table = esc_sql( $files_table );
+		$rows  = $wpdb->get_results( "SELECT id, protected_path FROM {$table} WHERE protected_path <> ''" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( ! is_array( $rows ) ) {
+			return false;
+		}
+
+		$legacy_paths = array();
+		foreach ( $rows as $row ) {
+			$path = isset( $row->protected_path ) ? $row->protected_path : '';
+			if ( '' === $path || ! $old_real || ! file_exists( $path ) ) {
+				continue;
+			}
+
+			$real_path = realpath( $path );
+			if ( $real_path && 0 === strpos( $real_path, trailingslashit( $old_real ) ) ) {
+				$legacy_paths[ $path ] = true;
+			}
+		}
+
+		foreach ( array_keys( $legacy_paths ) as $old_path ) {
+			$old_real_path = realpath( $old_path );
+			if ( ! $old_real_path || ! is_readable( $old_real_path ) ) {
+				return false;
+			}
+
+			$extension = sanitize_file_name( pathinfo( $old_real_path, PATHINFO_EXTENSION ) );
+			$filename  = wp_generate_password( 48, false, false );
+			if ( '' !== $extension ) {
+				$filename .= '.' . $extension;
+			}
+			$new_path = trailingslashit( $new_real ) . $filename;
+			while ( file_exists( $new_path ) ) {
+				$filename = wp_generate_password( 48, false, false ) . ( '' !== $extension ? '.' . $extension : '' );
+				$new_path = trailingslashit( $new_real ) . $filename;
+			}
+
+			if ( ! copy( $old_real_path, $new_path ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy
+				if ( file_exists( $new_path ) ) {
+					unlink( $new_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+				}
+				return false;
+			}
+
+			$old_size = filesize( $old_real_path );
+			$new_size = filesize( $new_path );
+			$old_hash = hash_file( 'sha256', $old_real_path );
+			$new_hash = hash_file( 'sha256', $new_path );
+			if ( false === $old_size || $old_size !== $new_size || false === $old_hash || $old_hash !== $new_hash ) {
+				unlink( $new_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+				return false;
+			}
+
+			$result = $wpdb->update( $table, array( 'protected_path' => $new_path ), array( 'protected_path' => $old_path ), array( '%s' ), array( '%s' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			if ( false === $result ) {
+				unlink( $new_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+				return false;
+			}
+
+			if ( file_exists( $old_real_path ) ) {
+				if ( ! unlink( $old_real_path ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+					return false;
+				}
+			}
+		}
+
+		if ( is_dir( $legacy_dir ) ) {
+			$visible_files = glob( trailingslashit( $legacy_dir ) . '*' );
+			$hidden_files  = glob( trailingslashit( $legacy_dir ) . '.*' );
+			$remaining     = array_merge( is_array( $visible_files ) ? $visible_files : array(), is_array( $hidden_files ) ? $hidden_files : array() );
+			foreach ( $remaining as $legacy_file ) {
+				if ( is_file( $legacy_file ) || is_link( $legacy_file ) ) {
+					if ( ! unlink( $legacy_file ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+						return false;
+					}
+				}
+			}
+			$remaining_entries = scandir( $legacy_dir );
+			if ( ! is_array( $remaining_entries ) || ! empty( array_diff( $remaining_entries, array( '.', '..' ) ) ) ) {
+				return false;
+			}
+			if ( ! rmdir( $legacy_dir ) && is_dir( $legacy_dir ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	public static function is_schema_current() {

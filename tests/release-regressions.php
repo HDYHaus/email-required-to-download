@@ -4,11 +4,18 @@ define('ABSPATH', __DIR__);
 define('WP_CONTENT_DIR', sys_get_temp_dir() . '/erd-release-' . uniqid());
 mkdir(WP_CONTENT_DIR);
 mkdir(WP_CONTENT_DIR . '/erd-protected');
+$upload_base = WP_CONTENT_DIR . '/uploads';
+$GLOBALS['upload_base'] = $upload_base;
+mkdir($upload_base);
+mkdir($upload_base . '/email-required-to-download', 0777, true);
+mkdir($upload_base . '/email-required-to-download/protected');
+$GLOBALS['protected_dir'] = $upload_base . '/email-required-to-download/protected';
 function absint($v) { return abs((int)$v); }
 function esc_sql($v) { return $v; }
 function trailingslashit($v) { return rtrim($v, '/') . '/'; }
 function delete_option($v) { $GLOBALS['deleted_options'][] = $v; }
-class ERD_Activator { public static function protected_dir() { return WP_CONTENT_DIR . '/erd-protected'; } }
+function wp_upload_dir($time = null, $create_dir = true) { return array('basedir' => $GLOBALS['upload_base'], 'baseurl' => 'https://example.org/uploads', 'error' => false); }
+class ERD_Activator { public static function protected_dir() { return $GLOBALS['protected_dir']; } }
 class FixtureDB {
     public $prefix = 'fixture_';
     public $files = array();
@@ -21,6 +28,7 @@ class FixtureDB {
         }
         return null;
     }
+    public function get_col($q) { return array_values(array_map(function($f) { return $f->protected_path; }, array_filter($this->files, function($f) { return !empty($f->protected_path); }))); }
     public function delete($table, $where) {
         if ($table === $this->prefix . 'erd_offer_files') {
             $this->files = array_filter($this->files, function($f) use ($where) { return $f->offer_id !== $where['offer_id']; });
@@ -36,7 +44,7 @@ function check($condition, $name) {
     echo "PASS: $name\n";
 }
 $repo = new ERD_Repository();
-$shared = WP_CONTENT_DIR . '/erd-protected/shared.pdf';
+$shared = $GLOBALS['protected_dir'] . '/shared.pdf';
 file_put_contents($shared, 'fixture');
 foreach (array(1, 2) as $id) { $wpdb->files[] = (object) array('id'=>$id,'offer_id'=>$id,'protected_path'=>$shared); }
 $repo->delete_offer(1);
@@ -59,12 +67,18 @@ foreach (array('Mary Job','Consent as submitted','2026-11-15 10:00:00',0,1,null)
 }
 file_put_contents(WP_CONTENT_DIR . '/erd-protected/.htaccess', 'Deny from all');
 file_put_contents(WP_CONTENT_DIR . '/erd-protected/index.php', '<?php');
-file_put_contents(WP_CONTENT_DIR . '/erd-protected/direct-upload.pdf', 'private fixture');
+$legacy_upload = WP_CONTENT_DIR . '/erd-protected/direct-upload.pdf';
+file_put_contents($legacy_upload, 'private fixture');
+$wpdb->files[] = (object) array('id'=>4,'offer_id'=>4,'protected_path'=>$legacy_upload);
+file_put_contents($GLOBALS['protected_dir'] . '/new-upload.pdf', 'private fixture');
 define('WP_UNINSTALL_PLUGIN', 'email-required-to-download/email-required-to-download.php');
 require dirname(__DIR__) . '/uninstall.php';
 check(count($wpdb->queries) === 3, 'Uninstall drops all three plugin tables');
-check($deleted_options === array('erd_db_version','erd_settings'), 'Uninstall removes only plugin options');
-check(!is_dir(WP_CONTENT_DIR . '/erd-protected'), 'Uninstall removes protected uploads and hidden access rules');
+check($deleted_options === array('erd_db_version','erd_settings','erd_protected_migration_failed'), 'Uninstall removes only plugin options');
+check(!is_dir(WP_CONTENT_DIR . '/erd-protected'), 'Uninstall removes legacy protected storage discovered from its file records');
+check(!is_dir($GLOBALS['protected_dir']), 'Uninstall removes the uploads protected folder');
+check(!is_dir(dirname($GLOBALS['protected_dir'])), 'Uninstall removes the empty plugin uploads folder');
 check(file_exists($outside), 'Uninstall preserves original media outside plugin storage');
 unlink($outside);
+rmdir($upload_base);
 rmdir(WP_CONTENT_DIR);

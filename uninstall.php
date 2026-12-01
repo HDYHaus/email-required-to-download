@@ -14,24 +14,51 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 global $wpdb;
 
+$files_table   = esc_sql( $wpdb->prefix . 'erd_offer_files' );
+$protected_directories = array();
+$legacy_paths  = $wpdb->get_col( "SELECT protected_path FROM {$files_table} WHERE protected_path <> ''" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+if ( is_array( $legacy_paths ) ) {
+	foreach ( $legacy_paths as $path ) {
+		$real_path = realpath( $path );
+		$parent    = $real_path ? dirname( $real_path ) : '';
+		if ( $parent && 'erd-protected' === basename( $parent ) && is_dir( $parent ) ) {
+			$protected_directories[] = $parent;
+		}
+	}
+}
+
+$uploads = wp_upload_dir( null, false );
+if ( empty( $uploads['error'] ) && ! empty( $uploads['basedir'] ) ) {
+	$protected_directories[] = trailingslashit( $uploads['basedir'] ) . 'email-required-to-download/protected';
+}
+
 $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}erd_leads" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}erd_offer_files" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}erd_offers" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 delete_option( 'erd_db_version' );
 delete_option( 'erd_settings' );
+delete_option( 'erd_protected_migration_failed' );
 
-$protected_dir = trailingslashit( WP_CONTENT_DIR ) . 'erd-protected';
-if ( is_dir( $protected_dir ) ) {
-	$visible_files = glob( trailingslashit( $protected_dir ) . '*' );
-	$hidden_files  = glob( trailingslashit( $protected_dir ) . '.*' );
+foreach ( array_unique( $protected_directories ) as $directory ) {
+	if ( ! is_dir( $directory ) ) {
+		continue;
+	}
+	$visible_files = glob( trailingslashit( $directory ) . '*' );
+	$hidden_files  = glob( trailingslashit( $directory ) . '.*' );
 	$files         = array_merge( is_array( $visible_files ) ? $visible_files : array(), is_array( $hidden_files ) ? $hidden_files : array() );
-	if ( is_array( $files ) ) {
-		foreach ( $files as $file ) {
-			if ( is_file( $file ) && ! in_array( basename( $file ), array( '.', '..' ), true ) ) {
-				unlink( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-			}
+	foreach ( $files as $file ) {
+		if ( is_file( $file ) || is_link( $file ) ) {
+			unlink( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 		}
 	}
-	rmdir( $protected_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+	$remaining_entries = scandir( $directory );
+	if ( is_array( $remaining_entries ) && empty( array_diff( $remaining_entries, array( '.', '..' ) ) ) ) {
+		rmdir( $directory ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+		$plugin_upload_dir = dirname( $directory );
+		$plugin_entries = is_dir( $plugin_upload_dir ) ? scandir( $plugin_upload_dir ) : false;
+		if ( 'email-required-to-download' === basename( $plugin_upload_dir ) && is_array( $plugin_entries ) && empty( array_diff( $plugin_entries, array( '.', '..' ) ) ) ) {
+			rmdir( $plugin_upload_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+		}
+	}
 }
