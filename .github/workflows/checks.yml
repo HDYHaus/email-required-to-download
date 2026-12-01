@@ -16,6 +16,7 @@ jobs:
           php -l email-required-to-download.php
           php -l uninstall.php
           php tests/release-regressions.php
+          php tests/protected-storage-migration.php
       - name: Check JavaScript syntax
         run: |
           node --check assets/js/admin.js
@@ -23,5 +24,5 @@ jobs:
       - name: Verify release package and whitespace
         run: |
           python3 tools/build-release.py
-          git diff --exit-code -- release/manifest-1.2.7.json
+          git diff --exit-code -- release/manifest-1.2.9.json
           git diff --check

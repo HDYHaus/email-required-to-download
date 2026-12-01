@@ -26,6 +26,21 @@ class ERD_Frontend {
 	}
 
 	public function enqueue() {
+		if ( ! is_singular() ) {
+			return;
+		}
+
+		$post = get_queried_object();
+		if ( ! $post instanceof WP_Post ) {
+			return;
+		}
+
+		$has_shortcode = has_shortcode( $post->post_content, 'email_required_download' );
+		$has_block     = has_block( 'email-required-to-download/download', $post->post_content );
+		if ( ! $has_shortcode && ! $has_block ) {
+			return;
+		}
+
 		wp_enqueue_style( 'erd-frontend', ERD_PLUGIN_URL . 'assets/css/frontend.css', array(), ERD_VERSION );
 	}
 
@@ -287,7 +302,8 @@ class ERD_Frontend {
 	private function stream_protected_file( $file, $force_download ) {
 		$path = isset( $file->protected_path ) ? $file->protected_path : '';
 		$real_path = $path ? realpath( $path ) : false;
-		$real_dir  = realpath( ERD_Activator::protected_dir() );
+		$protected_dir = ERD_Activator::protected_dir();
+		$real_dir      = $protected_dir ? realpath( $protected_dir ) : false;
 		if ( ! $real_path || ! $real_dir || 0 !== strpos( $real_path, trailingslashit( $real_dir ) ) || ! file_exists( $real_path ) || ! is_readable( $real_path ) ) {
 			wp_die( esc_html__( 'This download file is not available.', 'email-required-to-download' ), 404 );
 		}

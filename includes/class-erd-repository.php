@@ -352,6 +352,10 @@ class ERD_Repository {
 	}
 
 	public function prepare_protected_files( array $files ) {
+		if ( get_option( 'erd_protected_migration_failed' ) ) {
+			return false;
+		}
+
 		$dir = ERD_Activator::ensure_protected_directory();
 		if ( ! $dir ) {
 			return false;
@@ -392,11 +396,19 @@ class ERD_Repository {
 			}
 
 			$filename  = sanitize_file_name( basename( $source ) );
-			$target    = trailingslashit( $dir ) . wp_hash( $file_id . '|' . $source ) . '-' . $filename;
-			if ( $protected && $this->is_protected_path( $protected, $dir ) && file_exists( $protected ) && basename( $protected ) === basename( $target ) ) {
+			$extension = pathinfo( $filename, PATHINFO_EXTENSION );
+			$random    = wp_generate_password( 48, false, false );
+			$target    = trailingslashit( $dir ) . $random . ( '' !== $extension ? '.' . $extension : '' );
+			if ( $protected && $this->is_protected_path( $protected, $dir ) && file_exists( $protected ) ) {
 				$target = $protected;
-			} elseif ( ! copy( $source, $target ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy
-				return false;
+			} else {
+				while ( file_exists( $target ) ) {
+					$random = wp_generate_password( 48, false, false );
+					$target = trailingslashit( $dir ) . $random . ( '' !== $extension ? '.' . $extension : '' );
+				}
+				if ( ! copy( $source, $target ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy
+					return false;
+				}
 			}
 
 			$files[ $index ]['protected_path'] = $target;
@@ -413,28 +425,48 @@ class ERD_Repository {
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
-		$protected_upload_dir = static function ( $uploads ) use ( $dir ) {
+		$protected_url = ERD_Activator::protected_url();
+		if ( ! $protected_url ) {
+			return false;
+		}
+
+		$protected_upload_dir = static function ( $uploads ) use ( $dir, $protected_url ) {
 			$uploads['path']    = $dir;
-			$uploads['url']     = content_url( 'erd-protected' );
+			$uploads['url']     = $protected_url;
 			$uploads['subdir']  = '';
 			$uploads['basedir'] = $dir;
-			$uploads['baseurl'] = content_url( 'erd-protected' );
+			$uploads['baseurl'] = $protected_url;
 			return $uploads;
 		};
 
 		add_filter( 'upload_dir', $protected_upload_dir );
-		$result = wp_handle_upload( $upload, array( 'test_form' => false ) );
-		remove_filter( 'upload_dir', $protected_upload_dir );
+		try {
+			$result = wp_handle_upload( $upload, array( 'test_form' => false ) );
+		} finally {
+			remove_filter( 'upload_dir', $protected_upload_dir );
+		}
 
 		if ( empty( $result['file'] ) || ! empty( $result['error'] ) ) {
 			return false;
 		}
 
-		$filename = basename( $result['file'] );
-		$filetype = wp_check_filetype( $filename );
+		$original_filename = sanitize_file_name( basename( $result['file'] ) );
+		$extension         = pathinfo( $original_filename, PATHINFO_EXTENSION );
+		$filename          = wp_generate_password( 48, false, false ) . ( '' !== $extension ? '.' . $extension : '' );
+		$target             = trailingslashit( $dir ) . $filename;
+		while ( file_exists( $target ) ) {
+			$filename = wp_generate_password( 48, false, false ) . ( '' !== $extension ? '.' . $extension : '' );
+			$target   = trailingslashit( $dir ) . $filename;
+		}
+		if ( ! rename( $result['file'], $target ) ) {
+			unlink( $result['file'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+			return false;
+		}
+
+		$filetype = wp_check_filetype( $original_filename );
 		return array(
-			'filename'  => $filename,
-			'path'      => $result['file'],
+			'filename'  => $original_filename,
+			'path'      => $target,
 			'mime_type' => ! empty( $filetype['type'] ) ? $filetype['type'] : 'application/octet-stream',
 		);
 	}
@@ -454,6 +486,9 @@ class ERD_Repository {
 	}
 
 	private function is_protected_path( $path, $dir ) {
+		if ( ! $path || ! $dir ) {
+			return false;
+		}
 		$real_path = realpath( $path );
 		$real_dir  = realpath( $dir );
 		return $real_path && $real_dir && 0 === strpos( $real_path, trailingslashit( $real_dir ) );

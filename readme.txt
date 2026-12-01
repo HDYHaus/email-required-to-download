@@ -4,7 +4,7 @@ Tags: downloads, lead capture, email, media
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.7
+Stable tag: 1.2.9
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,13 +48,13 @@ Email Required to Download stores submitted email addresses, optional names, con
 
 = Does protected delivery need hosting setup? =
 
-Protected files are stored in `erd-protected` inside the WordPress content folder. Your server must block direct access to this folder. Apache and LiteSpeed can use the plugin's `.htaccess` file when permitted by the host. Nginx and OpenResty need a server configuration rule from your hosting provider.
+Protected files are stored in a plugin-specific folder inside the WordPress uploads directory. Your server must block direct access to this folder. Apache and LiteSpeed can use the plugin's `.htaccess` file when permitted by the host. Nginx and OpenResty need a server configuration rule from your hosting provider. Existing protected files are migrated automatically during upgrade; if migration fails, the originals are kept and an admin notice is shown.
 
-Open Email Downloads > Settings > Advanced for server detection, a rule based on your site's content URL, and verification instructions. General settings stay focused on everyday options. Selecting Protected delivery on an offer shows a short link to Advanced settings. Server detection does not verify protection, especially behind proxies. Ask your host to confirm an actual protected file returns 403 Forbidden when opened directly before uploading confidential files. Media Library originals may remain publicly accessible; use protected uploads for files that must not be public.
+Open Email Downloads > Settings > Advanced for server detection, a rule based on your uploads URL, and verification instructions. General settings stay focused on everyday options. Selecting Protected delivery on an offer shows a short link to Advanced settings. Server detection does not verify protection, especially behind proxies. Ask your host to confirm an actual protected file returns 403 Forbidden when opened directly before uploading confidential files. Media Library originals may remain publicly accessible; use protected uploads for files that must not be public.
 
 = What happens when I deactivate or delete the plugin? =
 
-Deactivation keeps offers, leads, settings, and protected files. Deleting the plugin through WordPress permanently removes its offers, leads, settings, and files in the plugin-managed `erd-protected` directory. Export your leads and back up protected uploads first. Original Media Library attachments are not deleted.
+Deactivation keeps offers, leads, settings, and protected files. Deleting the plugin through WordPress permanently removes its offers, leads, settings, and files in the plugin-managed uploads folder. Export your leads and back up protected uploads first. Original Media Library attachments are not deleted.
 
 = Does this subscribe people to a mailing list? =
 
@@ -73,6 +73,9 @@ No. All shipped JavaScript is readable source and uses WordPress-provided librar
 This release is intended for single-site installations. Network activation and network-wide uninstall have not been verified.
 
 == Changelog ==
+
+= 1.2.8 =
+* Load frontend styles only on singular pages and posts containing the download block or shortcode.
 
 = 1.2.7 =
 * Reuse an active lead when the same email submits the same offer again, resending its confirmation link or reopening its immediate download without adding a duplicate lead.

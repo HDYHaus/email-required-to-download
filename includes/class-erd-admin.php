@@ -72,7 +72,7 @@ class ERD_Admin {
 	}
 
 	private function nginx_rules() {
-		$path = wp_parse_url( content_url( 'erd-protected/' ), PHP_URL_PATH );
+		$path = wp_parse_url( ERD_Activator::protected_url(), PHP_URL_PATH );
 		if ( ! is_string( $path ) || '' === $path ) {
 			return '';
 		}
@@ -98,19 +98,19 @@ class ERD_Admin {
 				<details open>
 					<summary><?php esc_html_e( 'Apache / LiteSpeed setup instructions', 'email-required-to-download' ); ?></summary>
 				<p><?php esc_html_e( 'The plugin creates an .htaccess rule to block direct access to protected files. Ask your host to confirm that this rule is honored before storing confidential files.', 'email-required-to-download' ); ?></p>
-					<p><?php esc_html_e( 'Verify that a real file in erd-protected returns 403 Forbidden when opened directly, then check that a valid download link still delivers it.', 'email-required-to-download' ); ?></p>
+					<p><?php esc_html_e( 'Verify that a real file in the plugin protected uploads folder returns 403 Forbidden when opened directly, then check that a valid download link still delivers it.', 'email-required-to-download' ); ?></p>
 				</details>
 			<?php elseif ( 'nginx' === $server ) : ?>
 				<p><?php esc_html_e( 'Your host needs to add a server rule before you use protected downloads. Send them the instructions below.', 'email-required-to-download' ); ?></p>
 			<?php else : ?>
-				<p><?php esc_html_e( 'Ask your host which web server delivers your files and how to block direct access to the erd-protected folder before using protected downloads.', 'email-required-to-download' ); ?></p>
+				<p><?php esc_html_e( 'Ask your host which web server delivers your files and how to block direct access to the plugin protected uploads folder before using protected downloads.', 'email-required-to-download' ); ?></p>
 			<?php endif; ?>
 			<details <?php if ( in_array( $server, array( 'nginx', 'unknown' ), true ) ) : ?>open<?php endif; ?>>
 				<summary><?php echo esc_html( in_array( $server, array( 'nginx', 'unknown' ), true ) ? __( 'Nginx setup instructions', 'email-required-to-download' ) : __( 'Other hosting configurations (Nginx)', 'email-required-to-download' ) ); ?></summary>
 			<p><?php esc_html_e( 'Server detection cannot confirm protection: a proxy can hide which server delivers your files. If your host also uses Nginx, these instructions may apply.', 'email-required-to-download' ); ?></p>
 			<ol>
 				<li><?php esc_html_e( 'Send the rule below to your hosting provider. Ask them to add it inside the server block for this website, check the configuration, and reload Nginx. Do not paste it into .htaccess or the WordPress editor.', 'email-required-to-download' ); ?></li>
-				<li><?php esc_html_e( 'Ask the host to verify that an actual file inside erd-protected returns 403 Forbidden when opened directly, including through any CDN or proxy. A missing file returning 404 does not prove protection.', 'email-required-to-download' ); ?></li>
+				<li><?php esc_html_e( 'Ask the host to verify that an actual file in the plugin protected uploads folder returns 403 Forbidden when opened directly, including through any CDN or proxy. A missing file returning 404 does not prove protection.', 'email-required-to-download' ); ?></li>
 				<li><?php esc_html_e( 'Then test a valid emailed download link. The plugin should still deliver the file. Until the host confirms protection, do not upload confidential files using protected delivery.', 'email-required-to-download' ); ?></li>
 			</ol>
 			<?php if ( $this->nginx_rules() ) : ?>
@@ -118,7 +118,7 @@ class ERD_Admin {
 			<?php else : ?>
 				<p><?php esc_html_e( 'The protected folder URL could not be determined. Ask your host to identify and block its public URL path.', 'email-required-to-download' ); ?></p>
 			<?php endif; ?>
-			<p><?php esc_html_e( 'If the content folder is served from a separate domain, the host must apply protection there as well.', 'email-required-to-download' ); ?></p>
+			<p><?php esc_html_e( 'If uploads are served from a separate domain, the host must apply protection there as well.', 'email-required-to-download' ); ?></p>
 			</details>
 			<p class="description"><?php esc_html_e( 'Media Library originals can remain public. Use protected uploads for files that must not be public.', 'email-required-to-download' ); ?></p>
 		</section>
@@ -126,6 +126,13 @@ class ERD_Admin {
 	}
 
 	private function notice() {
+		if ( get_option( 'erd_protected_migration_failed' ) ) {
+			printf(
+				'<div class="notice notice-error"><p>%s</p></div>',
+				esc_html__( 'Protected download files could not be moved to the uploads folder. Existing files have been kept. Do not add protected files until the site administrator resolves the storage migration and confirms direct access is blocked.', 'email-required-to-download' )
+			);
+		}
+
 		if ( empty( $_GET['erd_notice'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return;
 		}

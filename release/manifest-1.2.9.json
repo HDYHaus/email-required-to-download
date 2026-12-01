@@ -1,0 +1,25 @@
+{
+  "version": "1.2.9",
+  "archive": "email-required-to-download-1.2.9.zip",
+  "sha256": "d4c96a469912891244026e8bc96fd8dfea09cdfbd2584e894c29c01e175b72ae",
+  "files": {
+    "README.md": "53af842822ed095e79ccb249d9fbada5458ed6aedbae37d6868261531e21a3ce",
+    "assets/css/admin.css": "66ae5dc8e71dca89c71733ecd26384c2759bae142496e9565106b6e572185312",
+    "assets/css/frontend.css": "263178b0afe726da7105bb14b7ea0ea086cab847ca3d127ec87e6cc42809a5e7",
+    "assets/js/admin.js": "eaf1ff5fed98e4a4c2c1c65f7dd4b7f665fc9222ea49843d03a146959786b368",
+    "blocks/email-required-download/block.json": "bd4022b6d165bedd7043ed0d17736db357b8f42b5b0ddc72d38d21073a6c1caf",
+    "blocks/email-required-download/editor.css": "256824d29412c706a7e65a268369deccad79de3b7674409adaa49fdecd8ea0a6",
+    "blocks/email-required-download/index.asset.php": "c09d259198aa271492d9ff5bf077ea5a3b36916bbcd27ceb1510ca83352ffe13",
+    "blocks/email-required-download/index.js": "26ae208293ac79654fd2540f31678b9aef0c7c327bb92d6a67ceae09ee80e898",
+    "email-required-to-download.php": "e06028d671d6d1f824b221bed98d96fee9aeac4239b1f78c5e29c4b78909734b",
+    "includes/class-erd-activator.php": "e1a8e531f48bb1c2de455bc4738313d001be20be73bf84f76a01f9c4c7671393",
+    "includes/class-erd-admin.php": "1f20f6dbbbae538f5972ba0c60010054bf0c53c5e9c7d05f76d4c9834c513cc4",
+    "includes/class-erd-block.php": "a8af0e5b5f1694475b6bbec72cee0ac7ed1bc7f40bcf2395afc8e3ad93eb24bc",
+    "includes/class-erd-frontend.php": "f180effc49d7e348ecb816d99faed50831865041887489a9331f997f0ada74e5",
+    "includes/class-erd-plugin.php": "9dc63b05b8ed5afac3225a40d98ee5f5b7cf6f20a619554b57994b7b07d46201",
+    "includes/class-erd-repository.php": "bbcb7aacd257001b3ca2be694e485e0295afe1bece0b5afab3906dad3d6cf6ae",
+    "includes/class-erd-tokens.php": "a2156db3771f65bb82ec5126b03eefed2f8676f28f7a6e11e0af486dba87611b",
+    "readme.txt": "7beb94a4482a49f1fa34b8847b798896cd6188d6a179f1687b715c257638cfdb",
+    "uninstall.php": "ea378ae64ad9742c4d6365192433661e121966c2a0ca980e9b2ed71aa7cc4fb5"
+  }
+}

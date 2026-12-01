@@ -2,11 +2,11 @@
 
 Require an email address before visitors can download a file.
 
-Version: 1.2.7
+Version: 1.2.9
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.7
+Stable tag: 1.2.9
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,7 +51,7 @@ Activate it from WordPress admin, then open **Email Downloads**.
 
 ## Protected download hosting
 
-Protected files stay in `wp-content/erd-protected` (or the equivalent custom content folder). Apache and LiteSpeed can honor the plugin's `.htaccess` rules when permitted by the host. Nginx/OpenResty require hosting configuration. The plugin shows server detection, a site-specific rule, and verification steps under **Email Downloads → Settings → Advanced**. The **General** tab retains everyday settings, and the protected-delivery option links to Advanced in a new tab. Detection alone does not verify protection; proxies can hide the file-serving server. Have the host verify a real protected file returns **403 Forbidden** on direct access before storing confidential files. Media Library originals can remain public; use protected uploads for private files.
+Protected files are stored in a plugin-specific folder under the WordPress uploads directory resolved by `wp_upload_dir()`. Apache and LiteSpeed can honor the plugin's `.htaccess` rules when permitted by the host. Nginx/OpenResty require hosting configuration. The plugin shows server detection, a site-specific rule, and verification steps under **Email Downloads → Settings → Advanced**. The **General** tab retains everyday settings, and the protected-delivery option links to Advanced in a new tab. Detection alone does not verify protection; proxies can hide the file-serving server. Have the host verify a real protected file returns **403 Forbidden** on direct access before storing confidential files. Media Library originals can remain public; use protected uploads for private files. Existing protected files are migrated automatically during upgrade; if migration fails, the originals are kept and an admin notice is shown.
 
 ## Privacy
 
@@ -59,7 +59,7 @@ Email Required to Download stores submitted email addresses, optional names, con
 
 ## Deactivation and deletion
 
-Deactivation preserves plugin data. Deleting the plugin through WordPress permanently removes offers, leads, settings, and plugin-managed files in `erd-protected`, including direct protected uploads. Export leads and back up protected files first. Media Library originals are retained. This release targets single-site WordPress; network activation and network-wide deletion are not verified.
+Deactivation preserves plugin data. Deleting the plugin through WordPress permanently removes offers, leads, settings, and plugin-managed files in its uploads folder, including direct protected uploads. Export leads and back up protected files first. Media Library originals are retained. This release targets single-site WordPress; network activation and network-wide deletion are not verified.
 
 ## Source and compatibility
 
