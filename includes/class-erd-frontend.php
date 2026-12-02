@@ -392,11 +392,15 @@ class ERDL_Frontend {
 
 	/** Read the renamed query variable while keeping existing emailed URLs valid. */
 	private function query_value( $new_key, $legacy_key ) {
-		if ( isset( $_GET[ $new_key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			return $_GET[ $new_key ]; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( isset( $_GET[ $new_key ] ) && is_scalar( $_GET[ $new_key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return sanitize_text_field( wp_unslash( (string) $_GET[ $new_key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		}
 
-		return isset( $_GET[ $legacy_key ] ) ? $_GET[ $legacy_key ] : null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( isset( $_GET[ $legacy_key ] ) && is_scalar( $_GET[ $legacy_key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return sanitize_text_field( wp_unslash( (string) $_GET[ $legacy_key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+
+		return null;
 	}
 
 	private function redirect_url( $offer_id ) {
