@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class ERD_Tokens {
+class ERDL_Tokens {
 	public static function create( $lead_id, $offer_id, $expires ) {
 		$payload = implode( '|', array( absint( $lead_id ), absint( $offer_id ), absint( $expires ), wp_generate_password( 16, false ) ) );
 		$sig     = hash_hmac( 'sha256', $payload, wp_salt( 'auth' ) );

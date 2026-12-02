@@ -4,7 +4,7 @@ Tags: downloads, lead capture, email, media
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.9
+Stable tag: 1.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,11 @@ No. All shipped JavaScript is readable source and uses WordPress-provided librar
 This release is intended for single-site installations. Network activation and network-wide uninstall have not been verified.
 
 == Changelog ==
+
+= 1.3.0 =
+* Move plugin options, custom tables, classes, WordPress actions, admin pages, and asset handles to the erdl_ prefix.
+* Migrate stored options and table rows with verification and retry-safe copying; retain the existing shortcode and accept old emailed links until their tokens expire.
+* Move protected files into uploads storage.
 
 = 1.2.8 =
 * Load frontend styles only on singular pages and posts containing the download block or shortcode.

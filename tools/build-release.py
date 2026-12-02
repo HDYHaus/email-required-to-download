@@ -8,7 +8,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 root = Path(__file__).resolve().parents[1]
 main = (root / 'email-required-to-download.php').read_text()
 version = re.search(r'\* Version: ([\d.]+)', main).group(1)
-assert f"define( 'ERD_VERSION', '{version}' );" in main
+assert f"define( 'ERDL_VERSION', '{version}' );" in main
 assert f'Stable tag: {version}' in (root / 'readme.txt').read_text()
 plugin_uri = re.search(r'\* Plugin URI: (.+)', main).group(1).strip()
 author_uri = re.search(r'\* Author URI: (.+)', main).group(1).strip()

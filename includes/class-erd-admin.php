@@ -9,21 +9,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class ERD_Admin {
+class ERDL_Admin {
 	private $repository;
 
-	public function __construct( ERD_Repository $repository ) {
+	public function __construct( ERDL_Repository $repository ) {
 		$this->repository = $repository;
 	}
 
 	public function init() {
 		add_action( 'admin_menu', array( $this, 'admin_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
-		add_action( 'admin_post_erd_save_offer', array( $this, 'save_offer' ) );
-		add_action( 'admin_post_erd_delete_offer', array( $this, 'delete_offer' ) );
-		add_action( 'admin_post_erd_save_settings', array( $this, 'save_settings' ) );
-		add_action( 'admin_post_erd_export_leads', array( $this, 'export_leads' ) );
-		add_action( 'admin_post_erd_resend_download', array( $this, 'resend_download' ) );
+		add_action( 'admin_post_erdl_save_offer', array( $this, 'save_offer' ) );
+		add_action( 'admin_post_erdl_delete_offer', array( $this, 'delete_offer' ) );
+		add_action( 'admin_post_erdl_save_settings', array( $this, 'save_settings' ) );
+		add_action( 'admin_post_erdl_export_leads', array( $this, 'export_leads' ) );
+		add_action( 'admin_post_erdl_resend_download', array( $this, 'resend_download' ) );
 	}
 
 	public function admin_menu() {
@@ -31,25 +31,25 @@ class ERD_Admin {
 			__( 'Email Downloads', 'email-required-to-download' ),
 			__( 'Email Downloads', 'email-required-to-download' ),
 			'manage_options',
-			'erd-offers',
+			'erdl-offers',
 			array( $this, 'render_offers_page' ),
 			'dashicons-download',
 			58
 		);
-		add_submenu_page( 'erd-offers', __( 'Offers', 'email-required-to-download' ), __( 'Offers', 'email-required-to-download' ), 'manage_options', 'erd-offers', array( $this, 'render_offers_page' ) );
-		add_submenu_page( 'erd-offers', __( 'Add/Edit Offer', 'email-required-to-download' ), __( 'Add New', 'email-required-to-download' ), 'manage_options', 'erd-edit-offer', array( $this, 'render_edit_offer_page' ) );
-		add_submenu_page( 'erd-offers', __( 'Leads & Analytics', 'email-required-to-download' ), __( 'Leads & Analytics', 'email-required-to-download' ), 'manage_options', 'erd-leads', array( $this, 'render_leads_page' ) );
-		add_submenu_page( 'erd-offers', __( 'Settings', 'email-required-to-download' ), __( 'Settings', 'email-required-to-download' ), 'manage_options', 'erd-settings', array( $this, 'render_settings_page' ) );
+		add_submenu_page( 'erdl-offers', __( 'Offers', 'email-required-to-download' ), __( 'Offers', 'email-required-to-download' ), 'manage_options', 'erdl-offers', array( $this, 'render_offers_page' ) );
+		add_submenu_page( 'erdl-offers', __( 'Add/Edit Offer', 'email-required-to-download' ), __( 'Add New', 'email-required-to-download' ), 'manage_options', 'erdl-edit-offer', array( $this, 'render_edit_offer_page' ) );
+		add_submenu_page( 'erdl-offers', __( 'Leads & Analytics', 'email-required-to-download' ), __( 'Leads & Analytics', 'email-required-to-download' ), 'manage_options', 'erdl-leads', array( $this, 'render_leads_page' ) );
+		add_submenu_page( 'erdl-offers', __( 'Settings', 'email-required-to-download' ), __( 'Settings', 'email-required-to-download' ), 'manage_options', 'erdl-settings', array( $this, 'render_settings_page' ) );
 	}
 
 	public function enqueue( $hook ) {
-		if ( false === strpos( $hook, 'erd-' ) ) {
+		if ( false === strpos( $hook, 'erdl-' ) ) {
 			return;
 		}
 
-		wp_enqueue_style( 'erd-admin', ERD_PLUGIN_URL . 'assets/css/admin.css', array(), ERD_VERSION . '.' . filemtime( ERD_PLUGIN_DIR . 'assets/css/admin.css' ) );
+		wp_enqueue_style( 'erdl-admin', ERDL_PLUGIN_URL . 'assets/css/admin.css', array(), ERDL_VERSION . '.' . filemtime( ERDL_PLUGIN_DIR . 'assets/css/admin.css' ) );
 		wp_enqueue_media();
-		wp_enqueue_script( 'erd-admin', ERD_PLUGIN_URL . 'assets/js/admin.js', array( 'jquery' ), ERD_VERSION . '.' . filemtime( ERD_PLUGIN_DIR . 'assets/js/admin.js' ), true );
+		wp_enqueue_script( 'erdl-admin', ERDL_PLUGIN_URL . 'assets/js/admin.js', array( 'jquery' ), ERDL_VERSION . '.' . filemtime( ERDL_PLUGIN_DIR . 'assets/js/admin.js' ), true );
 	}
 
 	private function admin_url( $page, array $args = array() ) {
@@ -72,7 +72,7 @@ class ERD_Admin {
 	}
 
 	private function nginx_rules() {
-		$path = wp_parse_url( ERD_Activator::protected_url(), PHP_URL_PATH );
+		$path = wp_parse_url( ERDL_Activator::protected_url(), PHP_URL_PATH );
 		if ( ! is_string( $path ) || '' === $path ) {
 			return '';
 		}
@@ -91,8 +91,8 @@ class ERD_Admin {
 			'unknown'   => __( 'Server type could not be identified', 'email-required-to-download' ),
 		);
 		?>
-		<section id="erd-protected-hosting" class="erd-hosting-help" aria-labelledby="erd-hosting-title">
-			<h2 id="erd-hosting-title"><?php esc_html_e( 'Protected downloads: hosting setup', 'email-required-to-download' ); ?></h2>
+		<section id="erdl-protected-hosting" class="erdl-hosting-help" aria-labelledby="erdl-hosting-title">
+			<h2 id="erdl-hosting-title"><?php esc_html_e( 'Protected downloads: hosting setup', 'email-required-to-download' ); ?></h2>
 			<p><strong><?php echo esc_html( $labels[ $server ] ); ?></strong></p>
 			<?php if ( in_array( $server, array( 'apache', 'litespeed' ), true ) ) : ?>
 				<details open>
@@ -114,7 +114,7 @@ class ERD_Admin {
 				<li><?php esc_html_e( 'Then test a valid emailed download link. The plugin should still deliver the file. Until the host confirms protection, do not upload confidential files using protected delivery.', 'email-required-to-download' ); ?></li>
 			</ol>
 			<?php if ( $this->nginx_rules() ) : ?>
-				<pre class="erd-nginx-rules"><code><?php echo esc_html( $this->nginx_rules() ); ?></code></pre>
+				<pre class="erdl-nginx-rules"><code><?php echo esc_html( $this->nginx_rules() ); ?></code></pre>
 			<?php else : ?>
 				<p><?php esc_html_e( 'The protected folder URL could not be determined. Ask your host to identify and block its public URL path.', 'email-required-to-download' ); ?></p>
 			<?php endif; ?>
@@ -126,14 +126,21 @@ class ERD_Admin {
 	}
 
 	private function notice() {
-		if ( get_option( 'erd_protected_migration_failed' ) ) {
+		if ( get_option( 'erdl_migration_failed' ) ) {
+			printf(
+				'<div class="notice notice-error"><p>%s</p></div>',
+				esc_html__( 'Plugin data could not be fully migrated to the new storage names. Legacy records were kept; contact the site administrator before removing old plugin data.', 'email-required-to-download' )
+			);
+		}
+
+		if ( get_option( 'erdl_protected_migration_failed' ) ) {
 			printf(
 				'<div class="notice notice-error"><p>%s</p></div>',
 				esc_html__( 'Protected download files could not be moved to the uploads folder. Existing files have been kept. Do not add protected files until the site administrator resolves the storage migration and confirms direct access is blocked.', 'email-required-to-download' )
 			);
 		}
 
-		if ( empty( $_GET['erd_notice'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( empty( $_GET['erdl_notice'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return;
 		}
 
@@ -144,7 +151,7 @@ class ERD_Admin {
 			'resend_sent'   => __( 'A fresh download link was emailed to the lead.', 'email-required-to-download' ),
 			'resend_failed' => __( 'The download link could not be sent. Check the site email configuration and debug log.', 'email-required-to-download' ),
 		);
-		$key      = sanitize_key( wp_unslash( $_GET['erd_notice'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$key      = sanitize_key( wp_unslash( $_GET['erdl_notice'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		if ( isset( $messages[ $key ] ) ) {
 			printf( '<div class="notice notice-success is-dismissible"><p>%s</p></div>', esc_html( $messages[ $key ] ) );
@@ -155,9 +162,9 @@ class ERD_Admin {
 		$this->notice();
 		$offers = $this->repository->get_offers();
 		?>
-		<div class="wrap erd-admin erd-admin-form-page erd-admin-edit">
+		<div class="wrap erdl-admin erdl-admin-form-page erdl-admin-edit">
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'Email Downloads', 'email-required-to-download' ); ?></h1>
-			<a class="page-title-action" href="<?php echo esc_url( $this->admin_url( 'erd-edit-offer' ) ); ?>"><?php esc_html_e( 'Add New', 'email-required-to-download' ); ?></a>
+			<a class="page-title-action" href="<?php echo esc_url( $this->admin_url( 'erdl-edit-offer' ) ); ?>"><?php esc_html_e( 'Add New', 'email-required-to-download' ); ?></a>
 			<hr class="wp-header-end">
 			<table class="widefat striped">
 				<thead>
@@ -181,13 +188,13 @@ class ERD_Admin {
 							<tr>
 								<td><strong><?php echo esc_html( $offer->title ); ?></strong></td>
 								<td><code>[email_required_download id="<?php echo esc_attr( $offer->id ); ?>"]</code></td>
-								<td><a href="<?php echo esc_url( $this->admin_url( 'erd-leads', array( 'offer_id' => absint( $offer->id ) ) ) ); ?>" aria-label="<?php echo esc_attr( $submissions_label ); ?>"><?php echo esc_html( $stats['submissions'] ); ?></a></td>
+								<td><a href="<?php echo esc_url( $this->admin_url( 'erdl-leads', array( 'offer_id' => absint( $offer->id ) ) ) ); ?>" aria-label="<?php echo esc_attr( $submissions_label ); ?>"><?php echo esc_html( $stats['submissions'] ); ?></a></td>
 								<td><?php echo esc_html( $stats['unique_emails'] ); ?></td>
 								<td><?php echo esc_html( $stats['downloads'] ); ?></td>
 								<td>
-									<a href="<?php echo esc_url( $this->admin_url( 'erd-edit-offer', array( 'offer_id' => $offer->id ) ) ); ?>"><?php esc_html_e( 'Edit', 'email-required-to-download' ); ?></a>
+									<a href="<?php echo esc_url( $this->admin_url( 'erdl-edit-offer', array( 'offer_id' => $offer->id ) ) ); ?>"><?php esc_html_e( 'Edit', 'email-required-to-download' ); ?></a>
 									|
-									<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=erd_delete_offer&offer_id=' . absint( $offer->id ) ), 'erd_delete_offer_' . absint( $offer->id ) ) ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Delete this offer?', 'email-required-to-download' ) ); ?>');"><?php esc_html_e( 'Delete', 'email-required-to-download' ); ?></a>
+									<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=erdl_delete_offer&offer_id=' . absint( $offer->id ) ), 'erdl_delete_offer_' . absint( $offer->id ) ) ); ?>" onclick="return confirm('<?php echo esc_js( __( 'Delete this offer?', 'email-required-to-download' ) ); ?>');"><?php esc_html_e( 'Delete', 'email-required-to-download' ); ?></a>
 								</td>
 							</tr>
 						<?php endforeach; ?>
@@ -234,24 +241,24 @@ class ERD_Admin {
 			);
 		}
 		?>
-		<div class="wrap erd-admin">
+		<div class="wrap erdl-admin">
 			<?php $this->notice(); ?>
 			<h1><?php echo $offer ? esc_html__( 'Edit Offer', 'email-required-to-download' ) : esc_html__( 'Add Offer', 'email-required-to-download' ); ?></h1>
 			<?php if ( $offer ) : ?>
-				<p class="erd-shortcode">
+				<p class="erdl-shortcode">
 					<strong><?php esc_html_e( 'Shortcode:', 'email-required-to-download' ); ?></strong>
 					<code>[email_required_download id="<?php echo esc_attr( $offer->id ); ?>"]</code>
 				</p>
 			<?php endif; ?>
 			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-				<input type="hidden" name="action" value="erd_save_offer">
+				<input type="hidden" name="action" value="erdl_save_offer">
 				<input type="hidden" name="offer_id" value="<?php echo esc_attr( $data['id'] ); ?>">
-				<?php wp_nonce_field( 'erd_save_offer' ); ?>
+				<?php wp_nonce_field( 'erdl_save_offer' ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="erd-title"><?php esc_html_e( 'Offer title', 'email-required-to-download' ); ?></label></th>
+						<th scope="row"><label for="erdl-title"><?php esc_html_e( 'Offer title', 'email-required-to-download' ); ?></label></th>
 						<td>
-							<input class="regular-text" id="erd-title" name="title" required value="<?php echo esc_attr( $data['title'] ); ?>">
+							<input class="regular-text" id="erdl-title" name="title" required value="<?php echo esc_attr( $data['title'] ); ?>">
 							<p class="description"><?php esc_html_e( 'Used to identify this offer in admin. You can also show it above the public form.', 'email-required-to-download' ); ?></p>
 						</td>
 					</tr>
@@ -263,12 +270,12 @@ class ERD_Admin {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="erd-description"><?php esc_html_e( 'Description', 'email-required-to-download' ); ?></label></th>
+						<th scope="row"><label for="erdl-description"><?php esc_html_e( 'Description', 'email-required-to-download' ); ?></label></th>
 						<td>
 							<?php
 							wp_editor(
 								$data['description'],
-								'erd_description',
+								'erdl_description',
 								array(
 									'media_buttons' => false,
 									'quicktags'     => true,
@@ -284,50 +291,50 @@ class ERD_Admin {
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Files', 'email-required-to-download' ); ?></th>
 						<td>
-							<div class="erd-files" data-empty-label="<?php echo esc_attr__( 'File label', 'email-required-to-download' ); ?>">
+							<div class="erdl-files" data-empty-label="<?php echo esc_attr__( 'File label', 'email-required-to-download' ); ?>">
 								<?php foreach ( $files as $file ) : ?>
-									<div class="erd-file-row">
-										<input class="erd-file-id" type="hidden" name="file_ids[]" value="<?php echo esc_attr( $file->file_id ); ?>">
-										<input class="erd-protected-path" type="hidden" name="protected_paths[]" value="<?php echo esc_attr( isset( $file->protected_path ) ? $file->protected_path : '' ); ?>">
-										<input class="regular-text erd-file-url" type="url" name="file_urls[]" placeholder="<?php echo esc_attr__( 'File URL', 'email-required-to-download' ); ?>" value="<?php echo esc_attr( $file->file_url ); ?>">
-										<input class="regular-text erd-file-label" type="text" name="file_labels[]" placeholder="<?php echo esc_attr__( 'File label', 'email-required-to-download' ); ?>" value="<?php echo esc_attr( $file->file_label ); ?>">
-										<button type="button" class="button erd-select-file"><?php esc_html_e( 'Select File', 'email-required-to-download' ); ?></button>
-										<button type="button" class="button erd-remove-file"><?php esc_html_e( 'Remove', 'email-required-to-download' ); ?></button>
-										<label class="erd-protected-upload">
+									<div class="erdl-file-row">
+										<input class="erdl-file-id" type="hidden" name="file_ids[]" value="<?php echo esc_attr( $file->file_id ); ?>">
+										<input class="erdl-protected-path" type="hidden" name="protected_paths[]" value="<?php echo esc_attr( isset( $file->protected_path ) ? $file->protected_path : '' ); ?>">
+										<input class="regular-text erdl-file-url" type="url" name="file_urls[]" placeholder="<?php echo esc_attr__( 'File URL', 'email-required-to-download' ); ?>" value="<?php echo esc_attr( $file->file_url ); ?>">
+										<input class="regular-text erdl-file-label" type="text" name="file_labels[]" placeholder="<?php echo esc_attr__( 'File label', 'email-required-to-download' ); ?>" value="<?php echo esc_attr( $file->file_label ); ?>">
+										<button type="button" class="button erdl-select-file"><?php esc_html_e( 'Select File', 'email-required-to-download' ); ?></button>
+										<button type="button" class="button erdl-remove-file"><?php esc_html_e( 'Remove', 'email-required-to-download' ); ?></button>
+										<label class="erdl-protected-upload">
 											<span><?php esc_html_e( 'Protected upload', 'email-required-to-download' ); ?></span>
 											<input type="file" name="protected_uploads[]">
 										</label>
 									</div>
 								<?php endforeach; ?>
 							</div>
-							<p><button type="button" class="button erd-add-file"><?php esc_html_e( 'Add File', 'email-required-to-download' ); ?></button></p>
+							<p><button type="button" class="button erdl-add-file"><?php esc_html_e( 'Add File', 'email-required-to-download' ); ?></button></p>
 							<p class="description"><?php esc_html_e( 'Visitors submit the form once to unlock every file in this offer.', 'email-required-to-download' ); ?></p>
 						</td>
 					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Delivery', 'email-required-to-download' ); ?></th>
 						<td>
-							<fieldset class="erd-delivery-options">
+							<fieldset class="erdl-delivery-options">
 								<label><input type="radio" name="delivery_mode" value="public" <?php checked( $data['delivery_mode'], 'public' ); ?>> <?php esc_html_e( 'Public URL delivery', 'email-required-to-download' ); ?></label>
 								<p class="description"><?php esc_html_e( 'Collect an email before showing links, but files remain accessible anywhere their public URL is known.', 'email-required-to-download' ); ?></p>
 								<label><input type="radio" name="delivery_mode" value="protected" <?php checked( $data['delivery_mode'], 'protected' ); ?>> <?php esc_html_e( 'Protected delivery', 'email-required-to-download' ); ?></label>
-								<p class="description erd-protected-help hide-if-js"><?php esc_html_e( 'Protected downloads may require hosting setup.', 'email-required-to-download' ); ?> <a href="<?php echo esc_url( $this->admin_url( 'erd-settings', array( 'tab' => 'advanced' ) ) . '#erd-protected-hosting' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Review Advanced settings before using this option.', 'email-required-to-download' ); ?></a></p>
-								<label class="erd-force-download"><input type="checkbox" name="force_download" value="1" <?php checked( $data['force_download'] ); ?>> <?php esc_html_e( 'Force files to download instead of opening in the browser', 'email-required-to-download' ); ?></label>
+								<p class="description erdl-protected-help hide-if-js"><?php esc_html_e( 'Protected downloads may require hosting setup.', 'email-required-to-download' ); ?> <a href="<?php echo esc_url( $this->admin_url( 'erdl-settings', array( 'tab' => 'advanced' ) ) . '#erdl-protected-hosting' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Review Advanced settings before using this option.', 'email-required-to-download' ); ?></a></p>
+								<label class="erdl-force-download"><input type="checkbox" name="force_download" value="1" <?php checked( $data['force_download'] ); ?>> <?php esc_html_e( 'Force files to download instead of opening in the browser', 'email-required-to-download' ); ?></label>
 							</fieldset>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="erd-button-text"><?php esc_html_e( 'Button text', 'email-required-to-download' ); ?></label></th>
+						<th scope="row"><label for="erdl-button-text"><?php esc_html_e( 'Button text', 'email-required-to-download' ); ?></label></th>
 						<td>
-							<input class="regular-text" id="erd-button-text" name="button_text" value="<?php echo esc_attr( $data['button_text'] ); ?>">
+							<input class="regular-text" id="erdl-button-text" name="button_text" value="<?php echo esc_attr( $data['button_text'] ); ?>">
 							<p class="description"><?php esc_html_e( 'Shown on the form submit button and single-file download button.', 'email-required-to-download' ); ?></p>
 						</td>
 					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Button colors', 'email-required-to-download' ); ?></th>
 						<td>
-							<div class="erd-color-fields">
-								<label class="erd-color-toggle">
+							<div class="erdl-color-fields">
+								<label class="erdl-color-toggle">
 									<input type="checkbox" name="use_button_colors" value="1" <?php checked( $data['use_button_colors'] ); ?>>
 									<span><?php esc_html_e( 'Use custom colors', 'email-required-to-download' ); ?></span>
 								</label>
@@ -344,12 +351,12 @@ class ERD_Admin {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="erd-success-message"><?php esc_html_e( 'Success message', 'email-required-to-download' ); ?></label></th>
+						<th scope="row"><label for="erdl-success-message"><?php esc_html_e( 'Success message', 'email-required-to-download' ); ?></label></th>
 						<td>
 							<?php
 							wp_editor(
 								$data['success_message'],
-								'erd_success_message',
+								'erdl_success_message',
 								array(
 									'media_buttons' => false,
 									'quicktags'     => true,
@@ -371,9 +378,9 @@ class ERD_Admin {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="erd-consent-text"><?php esc_html_e( 'Consent text', 'email-required-to-download' ); ?></label></th>
+						<th scope="row"><label for="erdl-consent-text"><?php esc_html_e( 'Consent text', 'email-required-to-download' ); ?></label></th>
 						<td>
-							<textarea class="large-text" rows="3" id="erd-consent-text" name="consent_text" required><?php echo esc_textarea( $data['consent_text'] ); ?></textarea>
+							<textarea class="large-text" rows="3" id="erdl-consent-text" name="consent_text" required><?php echo esc_textarea( $data['consent_text'] ); ?></textarea>
 							<p class="description"><?php esc_html_e( 'Required checkbox text shown on the public form.', 'email-required-to-download' ); ?></p>
 						</td>
 					</tr>
@@ -397,15 +404,15 @@ class ERD_Admin {
 		$offset   = ( $paged - 1 ) * $per_page;
 		$leads    = $this->repository->get_leads( $offer_id, $per_page, $offset );
 		?>
-		<div class="wrap erd-admin erd-admin-form-page erd-admin-leads">
+		<div class="wrap erdl-admin erdl-admin-form-page erdl-admin-leads">
 			<h1><?php esc_html_e( 'Leads & Analytics', 'email-required-to-download' ); ?></h1>
-			<div class="erd-stats">
+			<div class="erdl-stats">
 				<div><strong><?php echo esc_html( $stats['submissions'] ); ?></strong><span><?php esc_html_e( 'Submissions', 'email-required-to-download' ); ?></span></div>
 				<div><strong><?php echo esc_html( $stats['unique_emails'] ); ?></strong><span><?php esc_html_e( 'Unique Emails', 'email-required-to-download' ); ?></span></div>
 				<div><strong><?php echo esc_html( $stats['downloads'] ); ?></strong><span><?php esc_html_e( 'Downloads', 'email-required-to-download' ); ?></span></div>
 			</div>
-			<form method="get" class="erd-filter">
-				<input type="hidden" name="page" value="erd-leads">
+			<form method="get" class="erdl-filter">
+				<input type="hidden" name="page" value="erdl-leads">
 				<select name="offer_id" aria-label="<?php esc_attr_e( 'Filter by offer', 'email-required-to-download' ); ?>">
 					<option value="0"><?php esc_html_e( 'All offers', 'email-required-to-download' ); ?></option>
 					<?php foreach ( $offers as $offer ) : ?>
@@ -413,10 +420,10 @@ class ERD_Admin {
 					<?php endforeach; ?>
 				</select>
 				<?php submit_button( __( 'Filter', 'email-required-to-download' ), 'secondary', '', false ); ?>
-				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=erd_export_leads&offer_id=' . absint( $offer_id ) ), 'erd_export_leads' ) ); ?>"><?php esc_html_e( 'Export CSV', 'email-required-to-download' ); ?></a>
+				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=erdl_export_leads&offer_id=' . absint( $offer_id ) ), 'erdl_export_leads' ) ); ?>"><?php esc_html_e( 'Export CSV', 'email-required-to-download' ); ?></a>
 			</form>
 			<?php $this->render_lead_pagination( $total, $paged, $per_page, $offer_id, 'top' ); ?>
-			<div class="erd-leads-table-wrap">
+			<div class="erdl-leads-table-wrap">
 			<table class="widefat striped">
 				<thead><tr><th scope="col"><?php esc_html_e( '#', 'email-required-to-download' ); ?></th><th scope="col"><?php esc_html_e( 'Offer', 'email-required-to-download' ); ?></th><th scope="col"><?php esc_html_e( 'Email', 'email-required-to-download' ); ?></th><th scope="col"><?php esc_html_e( 'Name', 'email-required-to-download' ); ?></th><th scope="col"><?php esc_html_e( 'Consent', 'email-required-to-download' ); ?></th><th scope="col"><?php esc_html_e( 'Submitted', 'email-required-to-download' ); ?></th><th scope="col"><?php esc_html_e( 'Email Status', 'email-required-to-download' ); ?></th><th scope="col"><?php esc_html_e( 'Downloads', 'email-required-to-download' ); ?></th><th scope="col"><?php esc_html_e( 'Downloaded', 'email-required-to-download' ); ?></th><th scope="col"><?php esc_html_e( 'Actions', 'email-required-to-download' ); ?></th></tr></thead>
 				<tbody>
@@ -434,9 +441,9 @@ class ERD_Admin {
 								<td><?php echo esc_html( $lead->downloaded_at ); ?></td>
 								<td>
 									<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-										<input type="hidden" name="action" value="erd_resend_download">
+										<input type="hidden" name="action" value="erdl_resend_download">
 										<input type="hidden" name="lead_id" value="<?php echo esc_attr( $lead->id ); ?>">
-										<?php wp_nonce_field( 'erd_resend_download_' . absint( $lead->id ) ); ?>
+										<?php wp_nonce_field( 'erdl_resend_download_' . absint( $lead->id ) ); ?>
 										<button class="button-link" type="submit"><?php esc_html_e( 'Resend download link', 'email-required-to-download' ); ?></button>
 									</form>
 								</td>
@@ -459,7 +466,7 @@ class ERD_Admin {
 		}
 
 		$lead_id = isset( $_POST['lead_id'] ) ? absint( $_POST['lead_id'] ) : 0;
-		check_admin_referer( 'erd_resend_download_' . $lead_id );
+		check_admin_referer( 'erdl_resend_download_' . $lead_id );
 
 		$lead  = $this->repository->get_lead( $lead_id );
 		$offer = $lead ? $this->repository->get_offer( $lead->offer_id ) : null;
@@ -468,13 +475,13 @@ class ERD_Admin {
 		if ( $lead && $offer && $files && is_email( $lead->email ) ) {
 			$settings = $this->repository->get_settings();
 			$expires  = time() + ( max( 1, absint( $settings['token_expiry_hours'] ) ) * HOUR_IN_SECONDS );
-			$token    = ERD_Tokens::create( $lead->id, $offer->id, $expires );
+			$token    = ERDL_Tokens::create( $lead->id, $offer->id, $expires );
 			if ( $this->repository->update_lead_download_token( $lead->id, $token, gmdate( 'Y-m-d H:i:s', $expires ) ) ) {
 				$links = array();
 				foreach ( $files as $file ) {
 					$url = add_query_arg(
 						array(
-							'action'  => 'erd_download',
+							'action'  => 'erdl_download',
 							'token'   => $token,
 							'file_id' => absint( $file->id ),
 						),
@@ -499,15 +506,15 @@ class ERD_Admin {
 				);
 				$sent = wp_mail( $lead->email, $subject, $message );
 				if ( ! $sent && ! $this->repository->update_lead_download_token( $lead->id, $lead->token, $lead->token_expires_at ) ) {
-					ERD_Tokens::log_validation_failure( 'token_restore_failed_after_resend_email_failure' );
+					ERDL_Tokens::log_validation_failure( 'token_restore_failed_after_resend_email_failure' );
 				}
 			} else {
-				ERD_Tokens::log_validation_failure( 'token_write_failed_during_resend' );
+				ERDL_Tokens::log_validation_failure( 'token_write_failed_during_resend' );
 			}
 		}
 
 		$notice = $sent ? 'resend_sent' : 'resend_failed';
-		wp_safe_redirect( $this->admin_url( 'erd-leads', array( 'erd_notice' => $notice ) ) );
+		wp_safe_redirect( $this->admin_url( 'erdl-leads', array( 'erdl_notice' => $notice ) ) );
 		exit;
 	}
 
@@ -515,7 +522,7 @@ class ERD_Admin {
 		$pages = (int) ceil( $total / $per_page );
 		$links = $pages > 1 ? paginate_links(
 			array(
-				'base'      => str_replace( '999999999', '%#%', $this->admin_url( 'erd-leads', array( 'offer_id' => $offer_id, 'paged' => 999999999 ) ) ),
+				'base'      => str_replace( '999999999', '%#%', $this->admin_url( 'erdl-leads', array( 'offer_id' => $offer_id, 'paged' => 999999999 ) ) ),
 				'format'    => '',
 				'current'   => $paged,
 				'total'     => $pages,
@@ -525,7 +532,7 @@ class ERD_Admin {
 			)
 		) : '';
 		?>
-		<nav class="erd-leads-pagination" aria-label="<?php echo esc_attr( 'top' === $position ? __( 'Top leads pagination', 'email-required-to-download' ) : __( 'Bottom leads pagination', 'email-required-to-download' ) ); ?>">
+		<nav class="erdl-leads-pagination" aria-label="<?php echo esc_attr( 'top' === $position ? __( 'Top leads pagination', 'email-required-to-download' ) : __( 'Bottom leads pagination', 'email-required-to-download' ) ); ?>">
 			<p>
 				<?php
 				if ( $total ) {
@@ -551,31 +558,31 @@ class ERD_Admin {
 		$settings   = $this->repository->get_settings();
 		$active_tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) && 'advanced' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ? 'advanced' : 'general'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		?>
-		<div class="wrap erd-admin erd-admin-form-page">
+		<div class="wrap erdl-admin erdl-admin-form-page">
 			<h1><?php esc_html_e( 'Settings', 'email-required-to-download' ); ?></h1>
 			<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Settings sections', 'email-required-to-download' ); ?>">
 				<?php foreach ( array( 'general' => __( 'General', 'email-required-to-download' ), 'advanced' => __( 'Advanced', 'email-required-to-download' ) ) as $tab => $label ) : ?>
-					<a class="nav-tab<?php echo $active_tab === $tab ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( $this->admin_url( 'erd-settings', array( 'tab' => $tab ) ) ); ?>"<?php if ( $active_tab === $tab ) : ?> aria-current="page"<?php endif; ?>><?php echo esc_html( $label ); ?></a>
+					<a class="nav-tab<?php echo $active_tab === $tab ? ' nav-tab-active' : ''; ?>" href="<?php echo esc_url( $this->admin_url( 'erdl-settings', array( 'tab' => $tab ) ) ); ?>"<?php if ( $active_tab === $tab ) : ?> aria-current="page"<?php endif; ?>><?php echo esc_html( $label ); ?></a>
 				<?php endforeach; ?>
 			</nav>
 			<?php if ( 'advanced' === $active_tab ) : ?>
 				<?php $this->render_hosting_help(); ?>
 			<?php else : ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-				<input type="hidden" name="action" value="erd_save_settings">
-				<?php wp_nonce_field( 'erd_save_settings' ); ?>
+				<input type="hidden" name="action" value="erdl_save_settings">
+				<?php wp_nonce_field( 'erdl_save_settings' ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="erd-token-expiry"><?php esc_html_e( 'Token expiry hours', 'email-required-to-download' ); ?></label></th>
+						<th scope="row"><label for="erdl-token-expiry"><?php esc_html_e( 'Token expiry hours', 'email-required-to-download' ); ?></label></th>
 						<td>
-							<input id="erd-token-expiry" type="number" min="1" max="720" name="token_expiry_hours" value="<?php echo esc_attr( $settings['token_expiry_hours'] ); ?>">
+							<input id="erdl-token-expiry" type="number" min="1" max="720" name="token_expiry_hours" value="<?php echo esc_attr( $settings['token_expiry_hours'] ); ?>">
 							<p class="description"><?php esc_html_e( 'How long confirmation links stay valid after someone submits the form.', 'email-required-to-download' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="erd-default-button"><?php esc_html_e( 'Default button text', 'email-required-to-download' ); ?></label></th>
+						<th scope="row"><label for="erdl-default-button"><?php esc_html_e( 'Default button text', 'email-required-to-download' ); ?></label></th>
 						<td>
-							<input id="erd-default-button" class="regular-text" name="default_button_text" value="<?php echo esc_attr( $settings['default_button_text'] ); ?>">
+							<input id="erdl-default-button" class="regular-text" name="default_button_text" value="<?php echo esc_attr( $settings['default_button_text'] ); ?>">
 							<p class="description"><?php esc_html_e( 'Used when creating new offers. Existing offers keep their own button text.', 'email-required-to-download' ); ?></p>
 						</td>
 					</tr>
@@ -596,7 +603,7 @@ class ERD_Admin {
 	}
 
 	public function save_offer() {
-		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'erd_save_offer' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'erdl_save_offer' ) ) {
 			wp_die( esc_html__( 'You are not allowed to save this offer.', 'email-required-to-download' ) );
 		}
 
@@ -657,10 +664,10 @@ class ERD_Admin {
 		$offer_id = $this->repository->save_offer( $data, isset( $_POST['offer_id'] ) ? absint( $_POST['offer_id'] ) : 0 );
 		wp_safe_redirect(
 			$this->admin_url(
-				'erd-edit-offer',
+				'erdl-edit-offer',
 				array(
 					'offer_id'    => $offer_id,
-					'erd_notice'  => 'saved',
+					'erdl_notice'  => 'saved',
 				)
 			)
 		);
@@ -669,16 +676,16 @@ class ERD_Admin {
 
 	public function delete_offer() {
 		$offer_id = isset( $_GET['offer_id'] ) ? absint( $_GET['offer_id'] ) : 0;
-		if ( ! current_user_can( 'manage_options' ) || ! wp_verify_nonce( isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '', 'erd_delete_offer_' . $offer_id ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! wp_verify_nonce( isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '', 'erdl_delete_offer_' . $offer_id ) ) {
 			wp_die( esc_html__( 'You are not allowed to delete this offer.', 'email-required-to-download' ) );
 		}
 		$this->repository->delete_offer( $offer_id );
-		wp_safe_redirect( $this->admin_url( 'erd-offers', array( 'erd_notice' => 'deleted' ) ) );
+		wp_safe_redirect( $this->admin_url( 'erdl-offers', array( 'erdl_notice' => 'deleted' ) ) );
 		exit;
 	}
 
 	public function save_settings() {
-		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'erd_save_settings' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'erdl_save_settings' ) ) {
 			wp_die( esc_html__( 'You are not allowed to save settings.', 'email-required-to-download' ) );
 		}
 
@@ -690,12 +697,12 @@ class ERD_Admin {
 		);
 
 		$this->repository->save_settings( $new );
-		wp_safe_redirect( $this->admin_url( 'erd-settings', array( 'erd_notice' => 'settings' ) ) );
+		wp_safe_redirect( $this->admin_url( 'erdl-settings', array( 'erdl_notice' => 'settings' ) ) );
 		exit;
 	}
 
 	public function export_leads() {
-		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'erd_export_leads' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'erdl_export_leads' ) ) {
 			wp_die( esc_html__( 'You are not allowed to export leads.', 'email-required-to-download' ) );
 		}
 

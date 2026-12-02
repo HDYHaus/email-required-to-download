@@ -1,4 +1,4 @@
-.erd-admin .erd-stats {
+.erdl-admin .erdl-stats {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(140px, 1fr));
 	gap: 12px;
@@ -6,46 +6,46 @@
 	max-width: 760px;
 }
 
-.erd-admin .erd-stats div {
+.erdl-admin .erdl-stats div {
 	background: #fff;
 	border: 1px solid #dcdcde;
 	padding: 16px;
 }
 
-.erd-admin .erd-stats strong {
+.erdl-admin .erdl-stats strong {
 	display: block;
 	font-size: 28px;
 	line-height: 1.2;
 }
 
-.erd-admin .erd-stats span {
+.erdl-admin .erdl-stats span {
 	color: #646970;
 }
 
-.erd-admin .erd-filter {
+.erdl-admin .erdl-filter {
 	display: flex;
 	gap: 8px;
 	align-items: center;
 	margin: 16px 0;
 }
 
-.erd-admin-form-page {
+.erdl-admin-form-page {
 	max-width: 980px;
 }
 
-.erd-admin-leads {
+.erdl-admin-leads {
 	max-width: 1400px;
 }
 
-.erd-leads-table-wrap {
+.erdl-leads-table-wrap {
 	overflow-x: auto;
 }
 
-.erd-leads-table-wrap table {
+.erdl-leads-table-wrap table {
 	min-width: 1000px;
 }
 
-.erd-leads-pagination {
+.erdl-leads-pagination {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -54,11 +54,11 @@
 	margin: 12px 0;
 }
 
-.erd-leads-pagination p {
+.erdl-leads-pagination p {
 	margin: 0;
 }
 
-.erd-leads-pagination ul.page-numbers {
+.erdl-leads-pagination ul.page-numbers {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px;
@@ -66,12 +66,12 @@
 	list-style: none;
 }
 
-.erd-leads-pagination .page-numbers li {
+.erdl-leads-pagination .page-numbers li {
 	margin: 0;
 }
 
-.erd-leads-pagination a.page-numbers,
-.erd-leads-pagination span.page-numbers {
+.erdl-leads-pagination a.page-numbers,
+.erdl-leads-pagination span.page-numbers {
 	display: inline-block;
 	padding: 5px 10px;
 	border: 1px solid #c3c4c7;
@@ -79,33 +79,33 @@
 	text-decoration: none;
 }
 
-.erd-leads-pagination span.current {
+.erdl-leads-pagination span.current {
 	border-color: #2271b1;
 	background: #2271b1;
 	color: #fff;
 }
 
-.erd-admin-form-page .form-table {
+.erdl-admin-form-page .form-table {
 	margin-top: 18px;
 }
 
-.erd-admin-form-page .form-table th {
+.erdl-admin-form-page .form-table th {
 	padding-left: 0;
 	padding-top: 22px;
 	width: 150px;
 }
 
-.erd-admin-form-page .form-table td {
+.erdl-admin-form-page .form-table td {
 	max-width: 760px;
 	padding-bottom: 18px;
 	padding-top: 16px;
 }
 
-.erd-admin-form-page input[type="email"],
-.erd-admin-form-page input[type="number"],
-.erd-admin-form-page input[type="text"],
-.erd-admin-form-page input[type="url"],
-.erd-admin-form-page textarea {
+.erdl-admin-form-page input[type="email"],
+.erdl-admin-form-page input[type="number"],
+.erdl-admin-form-page input[type="text"],
+.erdl-admin-form-page input[type="url"],
+.erdl-admin-form-page textarea {
 	background: #fff !important;
 	border: 1px solid #9aa8b7 !important;
 	border-radius: 7px !important;
@@ -118,112 +118,112 @@
 	transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
-.erd-admin-form-page input[type="email"]:focus,
-.erd-admin-form-page input[type="number"]:focus,
-.erd-admin-form-page input[type="text"]:focus,
-.erd-admin-form-page input[type="url"]:focus,
-.erd-admin-form-page textarea:focus {
+.erdl-admin-form-page input[type="email"]:focus,
+.erdl-admin-form-page input[type="number"]:focus,
+.erdl-admin-form-page input[type="text"]:focus,
+.erdl-admin-form-page input[type="url"]:focus,
+.erdl-admin-form-page textarea:focus {
 	border-color: #2271b1 !important;
 	box-shadow: 0 0 0 1px #2271b1, 0 0 0 4px rgba(34, 113, 177, 0.14) !important;
 	outline: 2px solid transparent;
 }
 
-.erd-admin-form-page .regular-text,
-.erd-admin-form-page .large-text {
+.erdl-admin-form-page .regular-text,
+.erdl-admin-form-page .large-text {
 	max-width: 100%;
 	width: 100%;
 }
 
-.erd-admin-form-page > form > .form-table > tbody > tr > td > .regular-text {
+.erdl-admin-form-page > form > .form-table > tbody > tr > td > .regular-text {
 	max-width: 620px;
 }
 
-.erd-admin-form-page input[type="number"] {
+.erdl-admin-form-page input[type="number"] {
 	max-width: 120px;
 }
 
-.erd-admin-form-page .wp-editor-wrap {
+.erdl-admin-form-page .wp-editor-wrap {
 	max-width: 760px;
 }
 
-.erd-admin .erd-shortcode {
+.erdl-admin .erdl-shortcode {
 	margin: 12px 0 18px;
 }
 
-.erd-admin .erd-shortcode code {
+.erdl-admin .erdl-shortcode code {
 	font-size: 13px;
 	padding: 4px 6px;
 }
 
-.erd-admin .erd-files {
+.erdl-admin .erdl-files {
 	display: grid;
 	gap: 8px;
 	max-width: 980px;
 }
 
-.erd-admin .erd-file-row {
+.erdl-admin .erdl-file-row {
 	align-items: center;
 	display: grid;
 	gap: 8px;
 	grid-template-columns: minmax(220px, 1.4fr) minmax(180px, 1fr) auto auto minmax(180px, 0.8fr);
 }
 
-.erd-admin .erd-file-row .regular-text {
+.erdl-admin .erdl-file-row .regular-text {
 	min-width: 0;
 	width: 100%;
 }
 
-.erd-admin .erd-file-row .button {
+.erdl-admin .erdl-file-row .button {
 	white-space: nowrap;
 }
 
-.erd-admin .erd-protected-upload {
+.erdl-admin .erdl-protected-upload {
 	display: grid;
 	gap: 4px;
 }
 
-.erd-admin .erd-protected-upload span {
+.erdl-admin .erdl-protected-upload span {
 	color: #50575e;
 	font-size: 12px;
 }
 
-.erd-admin .erd-color-fields {
+.erdl-admin .erdl-color-fields {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 14px;
 }
 
-.erd-admin .erd-color-fields .erd-color-toggle {
+.erdl-admin .erdl-color-fields .erdl-color-toggle {
 	flex-basis: 100%;
 }
 
-.erd-admin .erd-color-fields label {
+.erdl-admin .erdl-color-fields label {
 	align-items: center;
 	display: flex;
 	gap: 8px;
 }
 
-.erd-admin .erd-color-fields input[type="color"] {
+.erdl-admin .erdl-color-fields input[type="color"] {
 	height: 36px;
 	padding: 2px;
 	width: 48px;
 }
 
-.erd-admin .erd-delivery-options {
+.erdl-admin .erdl-delivery-options {
 	display: grid;
 	gap: 6px;
 	max-width: 720px;
 }
 
-.erd-admin .erd-delivery-options .description {
+.erdl-admin .erdl-delivery-options .description {
 	margin: 0 0 8px 24px;
 }
 
-.erd-admin .erd-force-download {
+.erdl-admin .erdl-force-download {
 	margin-top: 4px;
 }
 
-.erd-admin .erd-hosting-help {
+.erdl-admin .erdl-hosting-help {
 	max-width: 850px;
 	margin: 20px 0;
 	padding: 4px 20px 12px;
@@ -231,34 +231,34 @@
 	background: #fff;
 }
 
-.erd-admin .erd-hosting-help li {
+.erdl-admin .erdl-hosting-help li {
 	margin-bottom: 10px;
 }
 
-.erd-admin .erd-hosting-help summary {
+.erdl-admin .erdl-hosting-help summary {
 	cursor: pointer;
 	font-weight: 600;
 }
 
-.erd-admin .erd-nginx-rules {
+.erdl-admin .erdl-nginx-rules {
 	overflow-x: auto;
 	padding: 12px;
 	background: #f0f0f1;
 }
 
 @media (max-width: 1100px) {
-	.erd-admin .erd-file-row {
+	.erdl-admin .erdl-file-row {
 		align-items: stretch;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	}
 }
 
 @media (max-width: 782px) {
-	.erd-admin-form-page .form-table th {
+	.erdl-admin-form-page .form-table th {
 		width: auto;
 	}
 
-	.erd-admin .erd-file-row {
+	.erdl-admin .erdl-file-row {
 		grid-template-columns: 1fr;
 	}
 }

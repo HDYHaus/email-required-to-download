@@ -16,7 +16,7 @@
 	function colorControl(label, value, onChange) {
 		return el(
 			'label',
-			{ className: 'erd-block-color-control' },
+			{ className: 'erdl-block-color-control' },
 			el('span', null, label),
 			el('input', {
 				type: 'color',
@@ -76,7 +76,7 @@
 				var offers = window.erdBlockData && window.erdBlockData.offers ? window.erdBlockData.offers : [];
 				var offerId = props.attributes.offerId || 0;
 				var blockProps = useBlockProps({
-					className: 'erd-block-editor'
+					className: 'erdl-block-editor'
 				});
 				var update = function (key, value) {
 					var next = {};
@@ -168,7 +168,7 @@
 						blockProps,
 						el(
 							'div',
-							{ className: 'erd-block-editor-toolbar' },
+							{ className: 'erdl-block-editor-toolbar' },
 							offerSelect()
 						),
 						offerId && ServerSideRender ? el(ServerSideRender, {

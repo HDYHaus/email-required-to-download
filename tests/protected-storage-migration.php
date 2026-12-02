@@ -51,10 +51,10 @@ $wpdb->rows = array(
     array('id' => 1, 'protected_path' => $old_file),
     array('id' => 2, 'protected_path' => $old_file),
 );
-$migration = new ReflectionMethod('ERD_Activator', 'migrate_legacy_protected_files');
+$migration = new ReflectionMethod('ERDL_Activator', 'migrate_legacy_protected_files');
 $migration->setAccessible(true);
-check_migration(false !== ERD_Activator::ensure_protected_directory(), 'Uploads protected directory is created from WordPress upload settings');
-check_migration(false !== strpos(file_get_contents(ERD_Activator::protected_dir() . '/.htaccess'), 'Require all denied'), 'Uploads storage receives a direct-access denial rule');
+check_migration(false !== ERDL_Activator::ensure_protected_directory(), 'Uploads protected directory is created from WordPress upload settings');
+check_migration(false !== strpos(file_get_contents(ERDL_Activator::protected_dir() . '/.htaccess'), 'Require all denied'), 'Uploads storage receives a direct-access denial rule');
 check_migration(true === $migration->invoke(null, 'fixture_files'), 'Referenced legacy files migrate successfully');
 check_migration($wpdb->rows[0]['protected_path'] === $wpdb->rows[1]['protected_path'], 'Shared references receive the same migrated path');
 check_migration(0 === strpos($wpdb->rows[0]['protected_path'], trailingslashit(realpath($GLOBALS['upload_base'])) . 'email-required-to-download/protected/'), 'Migration uses the custom uploads path');

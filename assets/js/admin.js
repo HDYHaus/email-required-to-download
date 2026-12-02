@@ -2,39 +2,39 @@
 	'use strict';
 
 	function updateDeliveryHint() {
-		$('.erd-protected-help').removeClass('hide-if-js').prop('hidden', $('input[name="delivery_mode"]:checked').val() !== 'protected');
+		$('.erdl-protected-help').removeClass('hide-if-js').prop('hidden', $('input[name="delivery_mode"]:checked').val() !== 'protected');
 	}
 
 	$(updateDeliveryHint);
 	$(document).on('change', 'input[name="delivery_mode"]', updateDeliveryHint);
 
 	function fileRow() {
-		return $('<div class="erd-file-row">' +
-			'<input class="erd-file-id" type="hidden" name="file_ids[]" value="">' +
-			'<input class="erd-protected-path" type="hidden" name="protected_paths[]" value="">' +
-			'<input class="regular-text erd-file-url" type="url" name="file_urls[]" placeholder="File URL" value="">' +
-			'<input class="regular-text erd-file-label" type="text" name="file_labels[]" placeholder="File label" value="">' +
-			'<button type="button" class="button erd-select-file">Select File</button> ' +
-			'<button type="button" class="button erd-remove-file">Remove</button>' +
-			'<label class="erd-protected-upload"><span>Protected upload</span><input type="file" name="protected_uploads[]"></label>' +
+		return $('<div class="erdl-file-row">' +
+			'<input class="erdl-file-id" type="hidden" name="file_ids[]" value="">' +
+			'<input class="erdl-protected-path" type="hidden" name="protected_paths[]" value="">' +
+			'<input class="regular-text erdl-file-url" type="url" name="file_urls[]" placeholder="File URL" value="">' +
+			'<input class="regular-text erdl-file-label" type="text" name="file_labels[]" placeholder="File label" value="">' +
+			'<button type="button" class="button erdl-select-file">Select File</button> ' +
+			'<button type="button" class="button erdl-remove-file">Remove</button>' +
+			'<label class="erdl-protected-upload"><span>Protected upload</span><input type="file" name="protected_uploads[]"></label>' +
 		'</div>');
 	}
 
-	$(document).on('click', '.erd-add-file', function (event) {
+	$(document).on('click', '.erdl-add-file', function (event) {
 		event.preventDefault();
-		$('.erd-files').append(fileRow());
+		$('.erdl-files').append(fileRow());
 	});
 
-	$(document).on('click', '.erd-remove-file', function (event) {
+	$(document).on('click', '.erdl-remove-file', function (event) {
 		event.preventDefault();
-		if ($('.erd-file-row').length > 1) {
-			$(this).closest('.erd-file-row').remove();
+		if ($('.erdl-file-row').length > 1) {
+			$(this).closest('.erdl-file-row').remove();
 		}
 	});
 
-	$(document).on('click', '.erd-select-file', function (event) {
+	$(document).on('click', '.erdl-select-file', function (event) {
 		event.preventDefault();
-		var row = $(this).closest('.erd-file-row');
+		var row = $(this).closest('.erdl-file-row');
 
 		var frame = wp.media({
 			title: 'Select download file',
@@ -44,11 +44,11 @@
 
 		frame.on('select', function () {
 			var attachment = frame.state().get('selection').first().toJSON();
-			row.find('.erd-file-id').val(attachment.id);
-			row.find('.erd-protected-path').val('');
-			row.find('.erd-file-url').val(attachment.url);
-			if (!row.find('.erd-file-label').val()) {
-				row.find('.erd-file-label').val(attachment.title || attachment.filename);
+			row.find('.erdl-file-id').val(attachment.id);
+			row.find('.erdl-protected-path').val('');
+			row.find('.erdl-file-url').val(attachment.url);
+			if (!row.find('.erdl-file-label').val()) {
+				row.find('.erdl-file-label').val(attachment.title || attachment.filename);
 			}
 		});
 
