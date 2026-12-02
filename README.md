@@ -2,11 +2,11 @@
 
 Require an email address before visitors can download a file.
 
-Version: 1.2.9
+Version: 1.3.0
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.9
+Stable tag: 1.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,6 +53,8 @@ Activate it from WordPress admin, then open **Email Downloads**.
 
 Protected files are stored in a plugin-specific folder under the WordPress uploads directory resolved by `wp_upload_dir()`. Apache and LiteSpeed can honor the plugin's `.htaccess` rules when permitted by the host. Nginx/OpenResty require hosting configuration. The plugin shows server detection, a site-specific rule, and verification steps under **Email Downloads → Settings → Advanced**. The **General** tab retains everyday settings, and the protected-delivery option links to Advanced in a new tab. Detection alone does not verify protection; proxies can hide the file-serving server. Have the host verify a real protected file returns **403 Forbidden** on direct access before storing confidential files. Media Library originals can remain public; use protected uploads for private files. Existing protected files are migrated automatically during upgrade; if migration fails, the originals are kept and an admin notice is shown.
 
+Version 1.3.0 moves plugin options and database tables to the `erdl_` prefix. Existing settings, offers, leads, and protected file paths are copied and verified before legacy table names are removed. The established `[email_required_download]` shortcode remains supported, and previously emailed download links work until their signed tokens expire.
+
 ## Privacy
 
 Email Required to Download stores submitted email addresses, optional names, consent details, hashed IP addresses, user agents, referrers, email delivery status, and download activity in the site's local WordPress database. The plugin does not send lead data to a third-party service by default. Site owners are responsible for describing their own download forms, consent language, retention practices, and email delivery provider in their privacy policy.
@@ -67,6 +69,14 @@ The JavaScript in `assets/js` and `blocks/email-required-download` is the shippe
 
 ## Release checks
 
-Run `php tests/release-regressions.php` for the isolated file-lifecycle and CSV safety regressions. Run `python3 tools/build-release.py` to build the installable ZIP and verify its manifest. GitHub Actions checks PHP/JavaScript syntax, these regressions, and package reproducibility for pull requests and updates to `main`.
+Run `php tests/prefix-migration.php`, `php tests/release-regressions.php`, and `php tests/protected-storage-migration.php` for the migration, compatibility, file-lifecycle, and CSV safety regressions. Run `python3 tools/build-release.py` to build the installable ZIP and verify its manifest. GitHub Actions checks PHP/JavaScript syntax, these regressions, and package reproducibility for pull requests and updates to `main`.
+
+## Changelog
+
+### 1.3.0
+
+- Move PHP classes, WordPress actions and admin page identifiers, asset handles, options, and custom tables to the `erdl_` prefix.
+- Migrate existing options and rows with verification and safe retries; retain the established `[email_required_download]` shortcode and support old emailed download links until token expiry.
+- Store protected files under the WordPress uploads directory.
 
 Future enhancements remain tracked in [GitHub issues](https://github.com/HDYHaus/email-required-to-download/issues), including optional per-file analytics. The current release tracks downloads per lead/offer.

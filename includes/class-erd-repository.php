@@ -12,24 +12,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 // This repository owns the plugin's custom tables, so direct database access is intentional.
 // phpcs:disable WordPress.DB.DirectDatabaseQuery
 
-class ERD_Repository {
+class ERDL_Repository {
 	public function offers_table() {
 		global $wpdb;
-		return $wpdb->prefix . 'erd_offers';
+		return $wpdb->prefix . 'erdl_offers';
 	}
 
 	public function leads_table() {
 		global $wpdb;
-		return $wpdb->prefix . 'erd_leads';
+		return $wpdb->prefix . 'erdl_leads';
 	}
 
 	public function files_table() {
 		global $wpdb;
-		return $wpdb->prefix . 'erd_offer_files';
+		return $wpdb->prefix . 'erdl_offer_files';
 	}
 
 	public function get_settings() {
-		$settings = get_option( 'erd_settings', array() );
+		$settings = get_option( 'erdl_settings', array() );
 		return wp_parse_args(
 			is_array( $settings ) ? $settings : array(),
 			array(
@@ -42,7 +42,7 @@ class ERD_Repository {
 
 	public function save_settings( array $settings ) {
 		$current = $this->get_settings();
-		update_option( 'erd_settings', wp_parse_args( $settings, $current ), false );
+		update_option( 'erdl_settings', wp_parse_args( $settings, $current ), false );
 	}
 
 	public function get_offer( $id ) {
@@ -231,7 +231,7 @@ class ERD_Repository {
 	public function get_lead_by_token( $token ) {
 		global $wpdb;
 		$table = esc_sql( $this->leads_table() );
-		foreach ( ERD_Tokens::storage_candidates( $token ) as $candidate ) {
+		foreach ( ERDL_Tokens::storage_candidates( $token ) as $candidate ) {
 			$lead = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE token = %s", $candidate ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			if ( $lead ) {
 				return $lead;
@@ -243,24 +243,24 @@ class ERD_Repository {
 
 	public function validate_token( $token, $offer_id = 0 ) {
 		$failure_reason = '';
-		$parts = ERD_Tokens::parse( $token, $failure_reason );
+		$parts = ERDL_Tokens::parse( $token, $failure_reason );
 		if ( ! $parts ) {
-			ERD_Tokens::log_validation_failure( $failure_reason );
+			ERDL_Tokens::log_validation_failure( $failure_reason );
 			return false;
 		}
 
 		if ( $offer_id && absint( $offer_id ) !== absint( $parts['offer_id'] ) ) {
-			ERD_Tokens::log_validation_failure( 'offer_mismatch' );
+			ERDL_Tokens::log_validation_failure( 'offer_mismatch' );
 			return false;
 		}
 
 		$lead = $this->get_lead_by_token( $token );
 		if ( ! $lead ) {
-			ERD_Tokens::log_validation_failure( 'lead_not_found_for_token' );
+			ERDL_Tokens::log_validation_failure( 'lead_not_found_for_token' );
 			return false;
 		}
 		if ( absint( $lead->id ) !== $parts['lead_id'] || absint( $lead->offer_id ) !== $parts['offer_id'] ) {
-			ERD_Tokens::log_validation_failure( 'lead_or_offer_record_mismatch' );
+			ERDL_Tokens::log_validation_failure( 'lead_or_offer_record_mismatch' );
 			return false;
 		}
 
@@ -352,11 +352,11 @@ class ERD_Repository {
 	}
 
 	public function prepare_protected_files( array $files ) {
-		if ( get_option( 'erd_protected_migration_failed' ) ) {
+		if ( get_option( 'erdl_protected_migration_failed' ) ) {
 			return false;
 		}
 
-		$dir = ERD_Activator::ensure_protected_directory();
+		$dir = ERDL_Activator::ensure_protected_directory();
 		if ( ! $dir ) {
 			return false;
 		}
@@ -425,7 +425,7 @@ class ERD_Repository {
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 
-		$protected_url = ERD_Activator::protected_url();
+		$protected_url = ERDL_Activator::protected_url();
 		if ( ! $protected_url ) {
 			return false;
 		}
@@ -475,7 +475,7 @@ class ERD_Repository {
 		global $wpdb;
 		$table = esc_sql( $this->files_table() );
 		foreach ( $this->get_offer_files( $offer_id ) as $file ) {
-			if ( ! empty( $file->protected_path ) && $this->is_protected_path( $file->protected_path, ERD_Activator::protected_dir() ) && file_exists( $file->protected_path ) ) {
+			if ( ! empty( $file->protected_path ) && $this->is_protected_path( $file->protected_path, ERDL_Activator::protected_dir() ) && file_exists( $file->protected_path ) ) {
 				$shared = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE protected_path = %s AND offer_id <> %d LIMIT 1", $file->protected_path, absint( $offer_id ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				if ( $shared ) {
 					continue;

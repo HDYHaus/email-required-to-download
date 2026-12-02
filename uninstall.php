@@ -14,9 +14,11 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 global $wpdb;
 
-$files_table   = esc_sql( $wpdb->prefix . 'erd_offer_files' );
+$files_table   = esc_sql( $wpdb->prefix . 'erdl_offer_files' );
+$legacy_files_table = esc_sql( $wpdb->prefix . 'erd_offer_files' );
 $protected_directories = array();
 $legacy_paths  = $wpdb->get_col( "SELECT protected_path FROM {$files_table} WHERE protected_path <> ''" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+$legacy_paths  = array_merge( is_array( $legacy_paths ) ? $legacy_paths : array(), (array) $wpdb->get_col( "SELECT protected_path FROM {$legacy_files_table} WHERE protected_path <> ''" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 if ( is_array( $legacy_paths ) ) {
 	foreach ( $legacy_paths as $path ) {
 		$real_path = realpath( $path );
@@ -32,10 +34,17 @@ if ( empty( $uploads['error'] ) && ! empty( $uploads['basedir'] ) ) {
 	$protected_directories[] = trailingslashit( $uploads['basedir'] ) . 'email-required-to-download/protected';
 }
 
+$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}erdl_leads" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}erdl_offer_files" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}erdl_offers" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}erd_leads" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}erd_offer_files" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}erd_offers" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
+delete_option( 'erdl_db_version' );
+delete_option( 'erdl_settings' );
+delete_option( 'erdl_protected_migration_failed' );
+delete_option( 'erdl_migration_failed' );
 delete_option( 'erd_db_version' );
 delete_option( 'erd_settings' );
 delete_option( 'erd_protected_migration_failed' );

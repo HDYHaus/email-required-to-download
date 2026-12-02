@@ -1,77 +1,77 @@
-.erd-download {
+.erdl-download {
 	max-width: 420px;
 }
 
-.erd-title {
+.erdl-title {
 	font-size: 1.35em;
 	margin: 0 0 8px;
 }
 
-.erd-description {
+.erdl-description {
 	margin-bottom: 14px;
 }
 
-.erd-description p {
+.erdl-description p {
 	margin: 0 0 8px;
 }
 
-.erd-form {
+.erdl-form {
 	display: grid;
 	gap: 12px;
 }
 
-.erd-form label {
+.erdl-form label {
 	display: grid;
 	gap: 4px;
 }
 
-.erd-form input[type="email"],
-.erd-form input[type="text"] {
+.erdl-form input[type="email"],
+.erdl-form input[type="text"] {
 	width: 100%;
 }
 
-.erd-consent {
+.erdl-consent {
 	align-items: start;
 	display: grid;
 	grid-template-columns: auto 1fr;
 	gap: 8px;
 }
 
-.erd-hint {
+.erdl-hint {
 	color: #555;
 	font-size: 0.92em;
 	margin: 0;
 }
 
-.erd-form button,
-.erd-download-button {
+.erdl-form button,
+.erdl-download-button {
 	align-self: start;
-	background: var(--erd-button-bg, #1d2327);
+	background: var(--erdl-button-bg, #1d2327);
 	border: 0;
-	color: var(--erd-button-color, #fff);
+	color: var(--erdl-button-color, #fff);
 	cursor: pointer;
 	display: inline-block;
 	padding: 10px 16px;
 	text-decoration: none;
 }
 
-.erd-download-list {
+.erdl-download-list {
 	display: grid;
 	gap: 8px;
 	margin-top: 12px;
 }
 
-.erd-message {
+.erdl-message {
 	margin-bottom: 12px;
 	padding: 10px 12px;
 }
 
-.erd-success {
+.erdl-success {
 	background: #edf7ed;
 	border-left: 4px solid #1f7a1f;
 }
 
-.erd-error {
+.erdl-error {
 	background: #fcf0f1;
 	border-left: 4px solid #b32d2e;
 }

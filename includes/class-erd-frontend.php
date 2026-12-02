@@ -9,18 +9,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class ERD_Frontend {
+class ERDL_Frontend {
 	private $repository;
 
-	public function __construct( ERD_Repository $repository ) {
+	public function __construct( ERDL_Repository $repository ) {
 		$this->repository = $repository;
 	}
 
 	public function init() {
 		add_shortcode( 'email_required_download', array( $this, 'shortcode' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue' ) );
+		add_action( 'admin_post_nopriv_erdl_submit_lead', array( $this, 'submit_lead' ) );
+		add_action( 'admin_post_erdl_submit_lead', array( $this, 'submit_lead' ) );
 		add_action( 'admin_post_nopriv_erd_submit_lead', array( $this, 'submit_lead' ) );
 		add_action( 'admin_post_erd_submit_lead', array( $this, 'submit_lead' ) );
+		add_action( 'admin_post_nopriv_erdl_download', array( $this, 'download' ) );
+		add_action( 'admin_post_erdl_download', array( $this, 'download' ) );
+		// Previously emailed URLs use action=erd_download; keep the endpoint for their token lifetime.
 		add_action( 'admin_post_nopriv_erd_download', array( $this, 'download' ) );
 		add_action( 'admin_post_erd_download', array( $this, 'download' ) );
 	}
@@ -41,7 +46,7 @@ class ERD_Frontend {
 			return;
 		}
 
-		wp_enqueue_style( 'erd-frontend', ERD_PLUGIN_URL . 'assets/css/frontend.css', array(), ERD_VERSION );
+		wp_enqueue_style( 'erdl-frontend', ERDL_PLUGIN_URL . 'assets/css/frontend.css', array(), ERDL_VERSION );
 	}
 
 	public function shortcode( $atts ) {
@@ -54,7 +59,7 @@ class ERD_Frontend {
 		$files = $offer ? $this->repository->get_offer_files( $offer->id ) : array();
 
 		if ( ! $offer || ! $files ) {
-			return '<div class="erd-message erd-error">' . esc_html__( 'This download is not available.', 'email-required-to-download' ) . '</div>';
+			return '<div class="erdl-message erdl-error">' . esc_html__( 'This download is not available.', 'email-required-to-download' ) . '</div>';
 		}
 
 		$offer            = $this->apply_display_args( $offer, $display_args );
@@ -63,41 +68,44 @@ class ERD_Frontend {
 		$message   = '';
 		$show_form = true;
 		$settings  = $this->repository->get_settings();
-		if ( isset( $_GET['erd_status'], $_GET['erd_offer'] ) && absint( $_GET['erd_offer'] ) === absint( $offer->id ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$status = sanitize_key( wp_unslash( $_GET['erd_status'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$status = $this->query_value( 'erdl_status', 'erd_status' );
+		$request_offer = $this->query_value( 'erdl_offer', 'erd_offer' );
+		$token = $this->query_value( 'erdl_token', 'erd_token' );
+		if ( null !== $status && null !== $request_offer && absint( $request_offer ) === absint( $offer->id ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$status = sanitize_key( wp_unslash( $status ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			if ( 'invalid' === $status ) {
-				$message = '<div class="erd-message erd-error">' . esc_html__( 'Please enter a valid email address and accept the consent checkbox.', 'email-required-to-download' ) . '</div>';
+				$message = '<div class="erdl-message erdl-error">' . esc_html__( 'Please enter a valid email address and accept the consent checkbox.', 'email-required-to-download' ) . '</div>';
 			} elseif ( 'sent' === $status ) {
-				$message = '<div class="erd-message erd-success">' . esc_html__( 'Thanks. Check your inbox for the download link.', 'email-required-to-download' ) . '</div>';
+				$message = '<div class="erdl-message erdl-success">' . esc_html__( 'Thanks. Check your inbox for the download link.', 'email-required-to-download' ) . '</div>';
 			} elseif ( 'email_failed' === $status ) {
-				$message = '<div class="erd-message erd-error">' . esc_html__( 'We could not send the download email. Please try again or contact the site owner.', 'email-required-to-download' ) . '</div>';
-			} elseif ( 'ready' === $status && ! empty( $_GET['erd_token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$token = sanitize_text_field( wp_unslash( $_GET['erd_token'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$message = '<div class="erdl-message erdl-error">' . esc_html__( 'We could not send the download email. Please try again or contact the site owner.', 'email-required-to-download' ) . '</div>';
+			} elseif ( 'ready' === $status && ! empty( $token ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$token = sanitize_text_field( wp_unslash( $token ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				if ( $this->repository->validate_token( $token, $offer->id ) ) {
-					$message   = '<div class="erd-message erd-success">' . wp_kses_post( $offer->success_message ) . $this->download_links( $token, $files, $offer ) . '</div>';
+					$message   = '<div class="erdl-message erdl-success">' . wp_kses_post( $offer->success_message ) . $this->download_links( $token, $files, $offer ) . '</div>';
 					$show_form = false;
 				} else {
-					$message = '<div class="erd-message erd-error">' . esc_html__( 'This download link is invalid or expired. Submit the form again to get a new link.', 'email-required-to-download' ) . '</div>';
+					$message = '<div class="erdl-message erdl-error">' . esc_html__( 'This download link is invalid or expired. Submit the form again to get a new link.', 'email-required-to-download' ) . '</div>';
 				}
 			}
 		}
 
 		ob_start();
 		?>
-		<div class="erd-download" id="erd-download-<?php echo esc_attr( $offer->id ); ?>"<?php echo $this->button_style_attr( $offer ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+		<div class="erdl-download" id="erdl-download-<?php echo esc_attr( $offer->id ); ?>"<?php echo $this->button_style_attr( $offer ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 			<?php if ( $show_title ) : ?>
-				<h2 class="erd-title"><?php echo esc_html( $offer->title ); ?></h2>
+				<h2 class="erdl-title"><?php echo esc_html( $offer->title ); ?></h2>
 			<?php endif; ?>
 			<?php if ( $show_description && ! empty( $offer->description ) ) : ?>
-				<div class="erd-description"><?php echo wp_kses_post( wpautop( $offer->description ) ); ?></div>
+				<div class="erdl-description"><?php echo wp_kses_post( wpautop( $offer->description ) ); ?></div>
 			<?php endif; ?>
 			<?php echo $message; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php if ( $show_form ) : ?>
-				<form class="erd-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-					<input type="hidden" name="action" value="erd_submit_lead">
+				<form class="erdl-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+					<input type="hidden" name="action" value="erdl_submit_lead">
 					<input type="hidden" name="offer_id" value="<?php echo esc_attr( $offer->id ); ?>">
 					<input type="hidden" name="redirect_to" value="<?php echo esc_url( $this->redirect_url( $offer->id ) ); ?>">
-					<?php wp_nonce_field( 'erd_submit_lead_' . absint( $offer->id ) ); ?>
+					<?php wp_nonce_field( 'erdl_submit_lead_' . absint( $offer->id ) ); ?>
 					<label>
 						<span><?php esc_html_e( 'Email', 'email-required-to-download' ); ?></span>
 						<input type="email" name="email" required autocomplete="email">
@@ -108,12 +116,12 @@ class ERD_Frontend {
 							<input type="text" name="name" required autocomplete="name">
 						</label>
 					<?php endif; ?>
-					<label class="erd-consent">
+					<label class="erdl-consent">
 						<input type="checkbox" name="consent" value="1" required>
 						<span><?php echo wp_kses_post( $offer->consent_text ); ?></span>
 					</label>
 					<?php if ( $offer->require_confirmation ) : ?>
-						<p class="erd-hint">
+						<p class="erdl-hint">
 							<?php
 							echo esc_html(
 								sprintf(
@@ -138,8 +146,9 @@ class ERD_Frontend {
 		$offer    = $this->repository->get_offer( $offer_id );
 		$redirect = isset( $_POST['redirect_to'] ) ? esc_url_raw( wp_unslash( $_POST['redirect_to'] ) ) : home_url( '/' );
 
-		if ( ! $offer || ! wp_verify_nonce( isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '', 'erd_submit_lead_' . $offer_id ) ) {
-			wp_safe_redirect( add_query_arg( array( 'erd_status' => 'invalid', 'erd_offer' => $offer_id ), $redirect ) );
+		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+		if ( ! $offer || ( ! wp_verify_nonce( $nonce, 'erdl_submit_lead_' . $offer_id ) && ! wp_verify_nonce( $nonce, 'erd_submit_lead_' . $offer_id ) ) ) {
+			wp_safe_redirect( add_query_arg( array( 'erdl_status' => 'invalid', 'erdl_offer' => $offer_id ), $redirect ) );
 			exit;
 		}
 
@@ -148,7 +157,7 @@ class ERD_Frontend {
 		$consent = ! empty( $_POST['consent'] );
 
 		if ( ! is_email( $email ) || ! $consent || ( $offer->name_required && '' === $name ) ) {
-			wp_safe_redirect( add_query_arg( array( 'erd_status' => 'invalid', 'erd_offer' => $offer_id ), $redirect ) );
+			wp_safe_redirect( add_query_arg( array( 'erdl_status' => 'invalid', 'erdl_offer' => $offer_id ), $redirect ) );
 			exit;
 		}
 
@@ -163,11 +172,11 @@ class ERD_Frontend {
 			if ( $offer->require_confirmation ) {
 				$sent = $this->send_confirmation_email( $email, $offer, $this->access_url( $redirect, $offer_id, $active_lead->token ) );
 				$this->repository->update_lead_email_status( $active_lead->id, $sent ? 'sent' : 'failed' );
-				wp_safe_redirect( add_query_arg( array( 'erd_status' => $sent ? 'sent' : 'email_failed', 'erd_offer' => $offer_id ), $redirect ) );
+				wp_safe_redirect( add_query_arg( array( 'erdl_status' => $sent ? 'sent' : 'email_failed', 'erdl_offer' => $offer_id ), $redirect ) );
 				exit;
 			}
 
-			wp_safe_redirect( add_query_arg( array( 'erd_status' => 'ready', 'erd_offer' => $offer_id, 'erd_token' => $active_lead->token ), $redirect ) );
+			wp_safe_redirect( add_query_arg( array( 'erdl_status' => 'ready', 'erdl_offer' => $offer_id, 'erdl_token' => $active_lead->token ), $redirect ) );
 			exit;
 		}
 
@@ -186,26 +195,26 @@ class ERD_Frontend {
 			)
 		);
 		if ( ! $lead_id ) {
-			ERD_Tokens::log_validation_failure( 'lead_insert_failed' );
-			wp_safe_redirect( add_query_arg( array( 'erd_status' => 'email_failed', 'erd_offer' => $offer_id ), $redirect ) );
+			ERDL_Tokens::log_validation_failure( 'lead_insert_failed' );
+			wp_safe_redirect( add_query_arg( array( 'erdl_status' => 'email_failed', 'erdl_offer' => $offer_id ), $redirect ) );
 			exit;
 		}
 
-		$token = ERD_Tokens::create( $lead_id, $offer_id, $expires );
+		$token = ERDL_Tokens::create( $lead_id, $offer_id, $expires );
 		if ( ! $this->repository->update_lead_token( $lead_id, $token ) ) {
-			ERD_Tokens::log_validation_failure( 'token_write_failed_after_submission' );
-			wp_safe_redirect( add_query_arg( array( 'erd_status' => 'email_failed', 'erd_offer' => $offer_id ), $redirect ) );
+			ERDL_Tokens::log_validation_failure( 'token_write_failed_after_submission' );
+			wp_safe_redirect( add_query_arg( array( 'erdl_status' => 'email_failed', 'erdl_offer' => $offer_id ), $redirect ) );
 			exit;
 		}
 
 		if ( $offer->require_confirmation ) {
 			$sent = $this->send_confirmation_email( $email, $offer, $this->access_url( $redirect, $offer_id, $token ) );
 			$this->repository->update_lead_email_status( $lead_id, $sent ? 'sent' : 'failed' );
-			wp_safe_redirect( add_query_arg( array( 'erd_status' => $sent ? 'sent' : 'email_failed', 'erd_offer' => $offer_id ), $redirect ) );
+			wp_safe_redirect( add_query_arg( array( 'erdl_status' => $sent ? 'sent' : 'email_failed', 'erdl_offer' => $offer_id ), $redirect ) );
 			exit;
 		}
 
-		wp_safe_redirect( add_query_arg( array( 'erd_status' => 'ready', 'erd_offer' => $offer_id, 'erd_token' => $token ), $redirect ) );
+		wp_safe_redirect( add_query_arg( array( 'erdl_status' => 'ready', 'erdl_offer' => $offer_id, 'erdl_token' => $token ), $redirect ) );
 		exit;
 	}
 
@@ -254,13 +263,13 @@ class ERD_Frontend {
 
 	private function download_links( $token, array $files, $offer ) {
 		if ( 1 === count( $files ) ) {
-			return ' <a class="erd-download-button" href="' . esc_url( $this->download_url( $token, $files[0]->id ) ) . '">' . esc_html( $offer->button_text ) . '</a>';
+			return ' <a class="erdl-download-button" href="' . esc_url( $this->download_url( $token, $files[0]->id ) ) . '">' . esc_html( $offer->button_text ) . '</a>';
 		}
 
-		$output = '<div class="erd-download-list">';
+		$output = '<div class="erdl-download-list">';
 		foreach ( $files as $file ) {
 			$label   = $file->file_label ? $file->file_label : $this->file_label_from_url( $file->file_url );
-			$output .= '<a class="erd-download-button" href="' . esc_url( $this->download_url( $token, $file->id ) ) . '">' . esc_html( $label ) . '</a>';
+			$output .= '<a class="erdl-download-button" href="' . esc_url( $this->download_url( $token, $file->id ) ) . '">' . esc_html( $label ) . '</a>';
 		}
 		$output .= '</div>';
 
@@ -302,7 +311,7 @@ class ERD_Frontend {
 	private function stream_protected_file( $file, $force_download ) {
 		$path = isset( $file->protected_path ) ? $file->protected_path : '';
 		$real_path = $path ? realpath( $path ) : false;
-		$protected_dir = ERD_Activator::protected_dir();
+		$protected_dir = ERDL_Activator::protected_dir();
 		$real_dir      = $protected_dir ? realpath( $protected_dir ) : false;
 		if ( ! $real_path || ! $real_dir || 0 !== strpos( $real_path, trailingslashit( $real_dir ) ) || ! file_exists( $real_path ) || ! is_readable( $real_path ) ) {
 			wp_die( esc_html__( 'This download file is not available.', 'email-required-to-download' ), 404 );
@@ -338,11 +347,11 @@ class ERD_Frontend {
 		$styles = array();
 		$bg_color = ! empty( $offer->button_bg_color ) ? sanitize_hex_color( $offer->button_bg_color ) : '';
 		if ( $bg_color ) {
-			$styles[] = '--erd-button-bg:' . $bg_color;
+			$styles[] = '--erdl-button-bg:' . $bg_color;
 		}
 		$text_color = ! empty( $offer->button_text_color ) ? sanitize_hex_color( $offer->button_text_color ) : '';
 		if ( $text_color ) {
-			$styles[] = '--erd-button-color:' . $text_color;
+			$styles[] = '--erdl-button-color:' . $text_color;
 		}
 
 		return $styles ? ' style="' . esc_attr( implode( ';', $styles ) ) . '"' : '';
@@ -351,9 +360,9 @@ class ERD_Frontend {
 	private function access_url( $redirect, $offer_id, $token ) {
 		return add_query_arg(
 			array(
-				'erd_status' => 'ready',
-				'erd_offer'  => absint( $offer_id ),
-				'erd_token'  => $token,
+				'erdl_status' => 'ready',
+				'erdl_offer'  => absint( $offer_id ),
+				'erdl_token'  => $token,
 			),
 			$redirect
 		);
@@ -361,7 +370,7 @@ class ERD_Frontend {
 
 	private function download_url( $token, $file_id = 0 ) {
 		$args = array(
-			'action' => 'erd_download',
+			'action' => 'erdl_download',
 			'token'  => $token,
 		);
 		if ( $file_id ) {
@@ -381,9 +390,18 @@ class ERD_Frontend {
 		return esc_url_raw( $scheme . $host . $uri );
 	}
 
+	/** Read the renamed query variable while keeping existing emailed URLs valid. */
+	private function query_value( $new_key, $legacy_key ) {
+		if ( isset( $_GET[ $new_key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return $_GET[ $new_key ]; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+
+		return isset( $_GET[ $legacy_key ] ) ? $_GET[ $legacy_key ] : null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	}
+
 	private function redirect_url( $offer_id ) {
-		$url = remove_query_arg( array( 'erd_status', 'erd_offer', 'erd_token' ), $this->current_url() );
-		return $url . '#erd-download-' . absint( $offer_id );
+		$url = remove_query_arg( array( 'erdl_status', 'erdl_offer', 'erdl_token', 'erd_status', 'erd_offer', 'erd_token' ), $this->current_url() );
+		return $url . '#erdl-download-' . absint( $offer_id );
 	}
 
 	private function file_label_from_url( $file_url ) {

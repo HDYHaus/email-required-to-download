@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Custom plugin tables require direct schema queries during activation and repair.
 // phpcs:disable WordPress.DB.DirectDatabaseQuery
 
-class ERD_Activator {
+class ERDL_Activator {
 	/**
 	 * Create or update plugin tables and default options.
 	 */
@@ -22,9 +22,10 @@ class ERD_Activator {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		$charset_collate = $wpdb->get_charset_collate();
-		$offers_table    = $wpdb->prefix . 'erd_offers';
-		$files_table     = $wpdb->prefix . 'erd_offer_files';
-		$leads_table     = $wpdb->prefix . 'erd_leads';
+		$offers_table    = $wpdb->prefix . 'erdl_offers';
+		$files_table     = $wpdb->prefix . 'erdl_offer_files';
+		$leads_table     = $wpdb->prefix . 'erdl_leads';
+		$options_migrated = self::migrate_legacy_options();
 
 		$sql_offers = "CREATE TABLE {$offers_table} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -90,8 +91,15 @@ class ERD_Activator {
 		dbDelta( $sql_files );
 		dbDelta( $sql_leads );
 		self::ensure_required_columns( $offers_table, $files_table, $leads_table );
+		$tables_migrated = self::migrate_legacy_tables(
+			array(
+				$wpdb->prefix . 'erd_offers'      => $offers_table,
+				$wpdb->prefix . 'erd_offer_files' => $files_table,
+				$wpdb->prefix . 'erd_leads'       => $leads_table,
+			)
+		);
 
-		$settings = get_option( 'erd_settings', array() );
+		$settings = get_option( 'erdl_settings', array() );
 		if ( ! is_array( $settings ) ) {
 			$settings = array();
 		}
@@ -105,16 +113,110 @@ class ERD_Activator {
 			)
 		);
 
-		update_option( 'erd_settings', $settings, false );
+		update_option( 'erdl_settings', $settings, false );
 		$storage_ready = self::ensure_protected_directory();
 		if ( $storage_ready ) {
 			$storage_ready = self::migrate_legacy_protected_files( $files_table );
 		}
 		self::migrate_offer_files( $offers_table, $files_table );
-		update_option( 'erd_protected_migration_failed', ! $storage_ready, false );
-		if ( $storage_ready ) {
-			update_option( 'erd_db_version', ERD_DB_VERSION, false );
+		$migration_ready = $options_migrated && $tables_migrated;
+		update_option( 'erdl_migration_failed', ! $migration_ready, false );
+		update_option( 'erdl_protected_migration_failed', ! $storage_ready, false );
+		if ( $storage_ready && $migration_ready ) {
+			update_option( 'erdl_db_version', ERDL_DB_VERSION, false );
 		}
+	}
+
+	/** Migrate legacy options and remove each source only after confirming its new value. */
+	private static function migrate_legacy_options() {
+		$map = array(
+			'erd_db_version'                 => 'erdl_db_version',
+			'erd_settings'                   => 'erdl_settings',
+			'erd_protected_migration_failed' => 'erdl_protected_migration_failed',
+		);
+		$success = true;
+		foreach ( $map as $old_name => $new_name ) {
+			$old_value = get_option( $old_name, null );
+			if ( null === $old_value ) {
+				continue;
+			}
+
+			$new_value = get_option( $new_name, null );
+			if ( 'erd_settings' === $old_name && is_array( $old_value ) ) {
+				if ( null !== $new_value && ! is_array( $new_value ) ) {
+					$success = false;
+					continue;
+				}
+				$new_value = is_array( $new_value ) ? array_merge( $old_value, $new_value ) : $old_value;
+			} elseif ( 'erd_protected_migration_failed' === $old_name ) {
+				$new_value = (bool) $old_value || (bool) $new_value;
+			} elseif ( null === $new_value ) {
+				$new_value = $old_value;
+			}
+
+			update_option( $new_name, $new_value, false );
+			if ( get_option( $new_name, null ) !== $new_value ) {
+				$success = false;
+				continue;
+			}
+
+			delete_option( $old_name );
+			if ( null !== get_option( $old_name, null ) ) {
+				$success = false;
+			}
+		}
+
+		return $success;
+	}
+
+	/** Copy legacy tables idempotently and drop each only after every source row matches. */
+	private static function migrate_legacy_tables( array $table_map ) {
+		global $wpdb;
+
+		$success = true;
+		foreach ( $table_map as $old_table => $new_table ) {
+			$old_columns = self::table_columns( $old_table );
+			if ( ! $old_columns ) {
+				continue;
+			}
+
+			$new_columns = self::table_columns( $new_table );
+			$columns     = array_values( array_intersect( $old_columns, $new_columns ) );
+			if ( ! in_array( 'id', $columns, true ) || count( $columns ) !== count( $old_columns ) ) {
+				$success = false;
+				continue;
+			}
+
+			$old_safe = esc_sql( $old_table );
+			$new_safe = esc_sql( $new_table );
+			$quoted   = '`' . implode( '`,`', array_map( 'esc_sql', $columns ) ) . '`';
+			$wpdb->last_error = '';
+			$copied = $wpdb->query( "INSERT IGNORE INTO {$new_safe} ({$quoted}) SELECT {$quoted} FROM {$old_safe}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			if ( false === $copied || ! empty( $wpdb->last_error ) ) {
+				$success = false;
+				continue;
+			}
+
+			$differences = array();
+			foreach ( $columns as $column ) {
+				$column = esc_sql( $column );
+				$differences[] = 'NOT (BINARY legacy.`' . $column . '` <=> BINARY current.`' . $column . '`)';
+			}
+			$wpdb->last_error = '';
+			$mismatch = $wpdb->get_var( "SELECT legacy.id FROM {$old_safe} AS legacy LEFT JOIN {$new_safe} AS current ON current.id = legacy.id WHERE current.id IS NULL OR " . implode( ' OR ', $differences ) . ' LIMIT 1' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			if ( null !== $mismatch || ! empty( $wpdb->last_error ) ) {
+				$success = false;
+				continue;
+			}
+
+			$wpdb->last_error = '';
+			$wpdb->query( "DROP TABLE {$old_safe}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			if ( ! empty( $wpdb->last_error ) || self::table_columns( $old_table ) ) {
+				$success = false;
+			}
+		}
+
+		return $success;
 	}
 
 	public static function protected_dir() {
@@ -267,9 +369,9 @@ class ERD_Activator {
 	public static function is_schema_current() {
 		global $wpdb;
 
-		$offers_table = $wpdb->prefix . 'erd_offers';
-		$files_table  = $wpdb->prefix . 'erd_offer_files';
-		$leads_table  = $wpdb->prefix . 'erd_leads';
+		$offers_table = $wpdb->prefix . 'erdl_offers';
+		$files_table  = $wpdb->prefix . 'erdl_offer_files';
+		$leads_table  = $wpdb->prefix . 'erdl_leads';
 
 		return self::has_columns( $offers_table, array( 'delivery_mode', 'force_download' ) )
 			&& self::has_columns( $files_table, array( 'protected_path', 'mime_type' ) )

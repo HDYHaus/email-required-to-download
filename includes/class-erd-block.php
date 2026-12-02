@@ -9,11 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class ERD_Block {
+class ERDL_Block {
 	private $repository;
 	private $frontend;
 
-	public function __construct( ERD_Repository $repository, ERD_Frontend $frontend ) {
+	public function __construct( ERDL_Repository $repository, ERDL_Frontend $frontend ) {
 		$this->repository = $repository;
 		$this->frontend   = $frontend;
 	}
@@ -24,7 +24,7 @@ class ERD_Block {
 
 	public function register() {
 		$block_type = register_block_type(
-			ERD_PLUGIN_DIR . 'blocks/email-required-download',
+			ERDL_PLUGIN_DIR . 'blocks/email-required-download',
 			array(
 				'render_callback' => array( $this, 'render' ),
 			)
