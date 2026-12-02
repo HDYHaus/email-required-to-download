@@ -18,7 +18,7 @@ files = [root / n for n in ['email-required-to-download.php', 'uninstall.php', '
 for directory in ['includes', 'assets', 'blocks']:
     files.extend(p for p in (root / directory).rglob('*') if p.is_file() and not p.name.startswith('.'))
 files.sort()
-zip_path = root / f'email-required-to-download-{version}.zip'
+zip_path = root / 'email-required-to-download.zip'
 with ZipFile(zip_path, 'w', ZIP_DEFLATED) as z:
     for p in files:
         info = ZipInfo('email-required-to-download/' + p.relative_to(root).as_posix(), (2026, 11, 15, 0, 0, 0))
