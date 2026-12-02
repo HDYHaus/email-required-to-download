@@ -211,12 +211,12 @@ class ERDL_Activator {
 				$comparison_args[] = $column;
 			}
 			$wpdb->last_error = '';
-			$mismatch = $wpdb->get_var(
+			$mismatch = $wpdb->get_var( // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- $differences contains only fixed comparison syntax and %i tokens; identifiers are safely bound by prepare().
 				$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- WPDB expands the runtime-sized identifier argument array for these %i placeholders.
-					'SELECT legacy.%i FROM %i AS legacy LEFT JOIN %i AS current ON current.%i = legacy.%i WHERE current.%i IS NULL OR ' . implode( ' OR ', $differences ) . ' LIMIT 1',
+					'SELECT legacy.%i FROM %i AS legacy LEFT JOIN %i AS current ON current.%i = legacy.%i WHERE current.%i IS NULL OR ' . implode( ' OR ', $differences ) . ' LIMIT 1', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The dynamic fragments are fixed SQL syntax with %i identifier placeholders bound by prepare().
 					$comparison_args
 				)
-			); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $differences contains only fixed comparison syntax and %i tokens; identifiers are safely bound by prepare().
+			);
 			if ( null !== $mismatch || ! empty( $wpdb->last_error ) ) {
 				$success = false;
 				continue;
