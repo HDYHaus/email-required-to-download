@@ -187,11 +187,11 @@ class ERDL_Activator {
 				continue;
 			}
 
-			$old_safe = esc_sql( $old_table );
-			$new_safe = esc_sql( $new_table );
-			$quoted   = '`' . implode( '`,`', array_map( 'esc_sql', $columns ) ) . '`';
 			$wpdb->last_error = '';
-			$copied = $wpdb->query( "INSERT IGNORE INTO {$new_safe} ({$quoted}) SELECT {$quoted} FROM {$old_safe}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$column_placeholders = implode( ', ', array_fill( 0, count( $columns ), '%i' ) );
+			$copy_sql            = "INSERT IGNORE INTO %i ({$column_placeholders}) SELECT {$column_placeholders} FROM %i";
+			$copy_args           = array_merge( array( $new_table ), $columns, $columns, array( $old_table ) );
+			$copied              = $wpdb->query( $wpdb->prepare( $copy_sql, $copy_args ) );
 			if ( false === $copied || ! empty( $wpdb->last_error ) ) {
 				$success = false;
 				continue;
@@ -199,18 +199,23 @@ class ERDL_Activator {
 
 			$differences = array();
 			foreach ( $columns as $column ) {
-				$column = esc_sql( $column );
-				$differences[] = 'NOT (BINARY legacy.`' . $column . '` <=> BINARY current.`' . $column . '`)';
+				$differences[] = 'NOT (BINARY legacy.%i <=> BINARY current.%i)';
+			}
+			$comparison_sql  = 'SELECT legacy.%i FROM %i AS legacy LEFT JOIN %i AS current ON current.%i = legacy.%i WHERE current.%i IS NULL OR ' . implode( ' OR ', $differences ) . ' LIMIT 1';
+			$comparison_args = array( 'id', $old_table, $new_table, 'id', 'id', 'id' );
+			foreach ( $columns as $column ) {
+				$comparison_args[] = $column;
+				$comparison_args[] = $column;
 			}
 			$wpdb->last_error = '';
-			$mismatch = $wpdb->get_var( "SELECT legacy.id FROM {$old_safe} AS legacy LEFT JOIN {$new_safe} AS current ON current.id = legacy.id WHERE current.id IS NULL OR " . implode( ' OR ', $differences ) . ' LIMIT 1' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$mismatch = $wpdb->get_var( $wpdb->prepare( $comparison_sql, $comparison_args ) );
 			if ( null !== $mismatch || ! empty( $wpdb->last_error ) ) {
 				$success = false;
 				continue;
 			}
 
 			$wpdb->last_error = '';
-			$wpdb->query( "DROP TABLE {$old_safe}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->query( $wpdb->prepare( 'DROP TABLE %i', $old_table ) );
 			if ( ! empty( $wpdb->last_error ) || self::table_columns( $old_table ) ) {
 				$success = false;
 			}

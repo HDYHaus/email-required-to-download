@@ -424,6 +424,10 @@ class ERDL_Repository {
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';
+		global $wp_filesystem;
+		if ( ! WP_Filesystem() || ! $wp_filesystem ) {
+			return false;
+		}
 
 		$protected_url = ERDL_Activator::protected_url();
 		if ( ! $protected_url ) {
@@ -458,8 +462,8 @@ class ERDL_Repository {
 			$filename = wp_generate_password( 48, false, false ) . ( '' !== $extension ? '.' . $extension : '' );
 			$target   = trailingslashit( $dir ) . $filename;
 		}
-		if ( ! rename( $result['file'], $target ) ) {
-			unlink( $result['file'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+		if ( ! $wp_filesystem->move( $result['file'], $target, true ) ) {
+			$wp_filesystem->delete( $result['file'] );
 			return false;
 		}
 

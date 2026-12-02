@@ -11,11 +11,22 @@ function update_option( $name, $value, $autoload = null ) { $GLOBALS['test_optio
 function delete_option( $name ) { unset( $GLOBALS['test_options'][ $name ] ); return true; }
 function esc_sql( $value ) { return $value; }
 function absint( $value ) { return abs( (int) $value ); }
+function wp_unslash( $value ) { return stripslashes( $value ); }
+function sanitize_text_field( $value ) { return trim( strip_tags( $value ) ); }
 
 class PrefixMigrationFixtureDB {
 	public $prefix = 'fixture_';
 	public $tables = array();
 	public $last_error = '';
+	public function prepare( $query, ...$args ) {
+		if ( 1 === count( $args ) && is_array( $args[0] ) ) {
+			$args = $args[0];
+		}
+		foreach ( $args as $arg ) {
+			$query = preg_replace( '/%i/', '`' . str_replace( '`', '``', $arg ) . '`', $query, 1 );
+		}
+		return $query;
+	}
 	public function get_col( $query ) {
 		if ( preg_match( '/^DESC `?([^` ]+)`?$/', $query, $matches ) ) {
 			return isset( $this->tables[ $matches[1] ] ) ? $this->tables[ $matches[1] ]['columns'] : array();
@@ -109,3 +120,7 @@ $_GET = array( 'erd_status' => 'ready', 'erd_offer' => '7', 'erd_token' => 'lega
 $query_value = new ReflectionMethod( $frontend, 'query_value' );
 $query_value->setAccessible( true );
 migration_check( 'ready' === $query_value->invoke( $frontend, 'erdl_status', 'erd_status' ) && '7' === $query_value->invoke( $frontend, 'erdl_offer', 'erd_offer' ) && 'legacy-token' === $query_value->invoke( $frontend, 'erdl_token', 'erd_token' ), 'Previously emailed access URLs retain their old query parameters' );
+$_GET = array( 'erdl_token' => '  <b>new-token</b>  ' );
+migration_check( 'new-token' === $query_value->invoke( $frontend, 'erdl_token', 'erd_token' ), 'Current access query values are unslashed and sanitized' );
+$_GET = array( 'erd_token' => array( 'unexpected' ) );
+migration_check( null === $query_value->invoke( $frontend, 'erdl_token', 'erd_token' ), 'Non-scalar legacy query values are rejected' );
