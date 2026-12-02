@@ -1,7 +1,7 @@
 {
   "version": "1.3.0",
   "archive": "email-required-to-download-1.3.0.zip",
-  "sha256": "40210e03bdcabf218679fcdd494717a7a0ff677266c115a2de32c705f0557ef3",
+  "sha256": "03452734a40ae76dd4d5388160bd5b6c7b1c2925b3464ecc9d0bd814af875bc1",
   "files": {
     "README.md": "410160e93a1c1781ae689997f0e7482205499c7612e3a1c3c46c364d12d69d99",
     "assets/css/admin.css": "08abac16d69c480427491a4b52c12421b888dc1589dc5c5dbd9d8b5c7ccd7703",
@@ -20,6 +20,6 @@
     "includes/class-erd-repository.php": "8b1e95a8d52f197ba19de409b4253c9ae79569e06174dd4fb36ef326c1cb8b37",
     "includes/class-erd-tokens.php": "a78651ed3113c317652ec585a6c1d5a9b70e6193acafb6f54d49d87bcb4dedf8",
     "readme.txt": "c20ca2b7b42bd1ded8daad1e5ef20f05087e0b974e15660ce946ee53c384e7d7",
-    "uninstall.php": "08b74c49afdb4792263d2dc242e0ab5c8f37d95a826c97c1e5d66ec59fd4c401"
+    "uninstall.php": "700aa868863f9035bfa458784a34d4475c80a1afb16916300c525519f1b98af3"
   }
 }
