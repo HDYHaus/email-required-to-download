@@ -191,8 +191,8 @@ class ERDL_Activator {
 			$column_placeholders = implode( ', ', array_fill( 0, count( $columns ), '%i' ) );
 			$copy_args           = array_merge( array( $new_table ), $columns, $columns, array( $old_table ) );
 			$copied              = $wpdb->query(
-				$wpdb->prepare(
-					"INSERT IGNORE INTO %i ({$column_placeholders}) SELECT {$column_placeholders} FROM %i",
+				$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- WPDB accepts this runtime-sized argument array for the generated %i placeholders.
+					"INSERT IGNORE INTO %i ({$column_placeholders}) SELECT {$column_placeholders} FROM %i", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- This interpolates only a generated count of %i placeholders; every table and column identifier is bound below.
 					$copy_args
 				)
 			);
@@ -212,11 +212,11 @@ class ERDL_Activator {
 			}
 			$wpdb->last_error = '';
 			$mismatch = $wpdb->get_var(
-				$wpdb->prepare(
+				$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- WPDB expands the runtime-sized identifier argument array for these %i placeholders.
 					'SELECT legacy.%i FROM %i AS legacy LEFT JOIN %i AS current ON current.%i = legacy.%i WHERE current.%i IS NULL OR ' . implode( ' OR ', $differences ) . ' LIMIT 1',
 					$comparison_args
 				)
-			);
+			); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $differences contains only fixed comparison syntax and %i tokens; identifiers are safely bound by prepare().
 			if ( null !== $mismatch || ! empty( $wpdb->last_error ) ) {
 				$success = false;
 				continue;
