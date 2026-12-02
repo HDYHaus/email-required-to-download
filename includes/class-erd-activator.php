@@ -189,9 +189,13 @@ class ERDL_Activator {
 
 			$wpdb->last_error = '';
 			$column_placeholders = implode( ', ', array_fill( 0, count( $columns ), '%i' ) );
-			$copy_sql            = "INSERT IGNORE INTO %i ({$column_placeholders}) SELECT {$column_placeholders} FROM %i";
 			$copy_args           = array_merge( array( $new_table ), $columns, $columns, array( $old_table ) );
-			$copied              = $wpdb->query( $wpdb->prepare( $copy_sql, $copy_args ) );
+			$copied              = $wpdb->query(
+				$wpdb->prepare(
+					"INSERT IGNORE INTO %i ({$column_placeholders}) SELECT {$column_placeholders} FROM %i",
+					$copy_args
+				)
+			);
 			if ( false === $copied || ! empty( $wpdb->last_error ) ) {
 				$success = false;
 				continue;
@@ -201,14 +205,18 @@ class ERDL_Activator {
 			foreach ( $columns as $column ) {
 				$differences[] = 'NOT (BINARY legacy.%i <=> BINARY current.%i)';
 			}
-			$comparison_sql  = 'SELECT legacy.%i FROM %i AS legacy LEFT JOIN %i AS current ON current.%i = legacy.%i WHERE current.%i IS NULL OR ' . implode( ' OR ', $differences ) . ' LIMIT 1';
 			$comparison_args = array( 'id', $old_table, $new_table, 'id', 'id', 'id' );
 			foreach ( $columns as $column ) {
 				$comparison_args[] = $column;
 				$comparison_args[] = $column;
 			}
 			$wpdb->last_error = '';
-			$mismatch = $wpdb->get_var( $wpdb->prepare( $comparison_sql, $comparison_args ) );
+			$mismatch = $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT legacy.%i FROM %i AS legacy LEFT JOIN %i AS current ON current.%i = legacy.%i WHERE current.%i IS NULL OR ' . implode( ' OR ', $differences ) . ' LIMIT 1',
+					$comparison_args
+				)
+			);
 			if ( null !== $mismatch || ! empty( $wpdb->last_error ) ) {
 				$success = false;
 				continue;
