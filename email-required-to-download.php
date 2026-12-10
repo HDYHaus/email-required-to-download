@@ -36,7 +36,7 @@ require_once ERDL_PLUGIN_DIR . 'includes/class-erd-plugin.php';
 register_activation_hook( __FILE__, array( 'ERDL_Activator', 'activate' ) );
 
 add_action(
-	'plugins_loaded',
+	'init',
 	static function () {
 		ERDL_Plugin::instance()->init();
 	}

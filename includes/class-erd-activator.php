@@ -459,6 +459,11 @@ class ERDL_Activator {
 		global $wpdb;
 
 		$table   = esc_sql( $table );
+		$exists  = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+		if ( $table !== $exists ) {
+			return array();
+		}
+
 		$columns = $wpdb->get_col( "DESC {$table}", 0 ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return is_array( $columns ) ? $columns : array();
 	}

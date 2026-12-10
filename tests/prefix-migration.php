@@ -24,9 +24,11 @@ class PrefixMigrationFixtureDB {
 		}
 		foreach ( $args as $arg ) {
 			$query = preg_replace( '/%i/', '`' . str_replace( '`', '``', $arg ) . '`', $query, 1 );
+			$query = preg_replace( '/%s/', "'" . addslashes( $arg ) . "'", $query, 1 );
 		}
 		return $query;
 	}
+	public function esc_like( $value ) { return addcslashes( $value, '_%\\\\' ); }
 	public function get_col( $query ) {
 		if ( preg_match( '/^DESC `?([^` ]+)`?$/', $query, $matches ) ) {
 			return isset( $this->tables[ $matches[1] ] ) ? $this->tables[ $matches[1] ]['columns'] : array();
@@ -56,6 +58,10 @@ class PrefixMigrationFixtureDB {
 		return 0;
 	}
 	public function get_var( $query ) {
+		if ( preg_match( "/^SHOW TABLES LIKE '((?:[^'\\\\]|\\\\.)*)'$/", $query, $matches ) ) {
+			$table = stripcslashes( $matches[1] );
+			return isset( $this->tables[ $table ] ) ? $table : null;
+		}
 		if ( preg_match( '/FROM `?([^` ]+)`? AS legacy LEFT JOIN `?([^` ]+)`? AS current/', $query, $matches ) ) {
 			$source = $this->tables[ $matches[1] ];
 			$target = $this->tables[ $matches[2] ];
@@ -79,6 +85,9 @@ function migration_check( $condition, $label ) {
 }
 
 $columns = array( 'id', 'title', 'created_at' );
+$table_columns = new ReflectionMethod( 'ERDL_Activator', 'table_columns' );
+$table_columns->setAccessible( true );
+migration_check( array() === $table_columns->invoke( null, 'fixture_missing_legacy_table' ), 'A missing legacy table is detected without querying its columns' );
 $row     = array( 'id' => 7, 'title' => 'Existing offer', 'created_at' => '2026-11-01 10:00:00' );
 $wpdb->tables['fixture_erd_offers']  = array( 'columns' => $columns, 'rows' => array( $row ) );
 $wpdb->tables['fixture_erdl_offers'] = array( 'columns' => $columns, 'rows' => array() );
