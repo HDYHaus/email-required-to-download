@@ -391,7 +391,7 @@ class ERDL_Repository {
 			}
 
 			$source = get_attached_file( $file_id );
-			if ( ! $source || ! file_exists( $source ) || ! is_readable( $source ) ) {
+			if ( ! $source || ! file_exists( $source ) || ! is_readable( $source ) || ! ERDL_Activator::is_safe_protected_file( $source ) ) {
 				return false;
 			}
 
@@ -419,7 +419,7 @@ class ERDL_Repository {
 	}
 
 	private function move_protected_upload( array $upload, $dir ) {
-		if ( empty( $upload['tmp_name'] ) || empty( $upload['name'] ) || ! is_uploaded_file( $upload['tmp_name'] ) ) {
+		if ( empty( $upload['tmp_name'] ) || empty( $upload['name'] ) || ! is_uploaded_file( $upload['tmp_name'] ) || ! ERDL_Activator::is_safe_protected_file( $upload['name'] ) ) {
 			return false;
 		}
 

@@ -61,12 +61,25 @@ check_migration(0 === strpos($wpdb->rows[0]['protected_path'], trailingslashit(r
 check_migration('shared.pdf' !== basename($wpdb->rows[0]['protected_path']), 'Migrated filenames are replaced with unguessable names');
 check_migration('legacy private bytes' === file_get_contents($wpdb->rows[0]['protected_path']), 'Migrated file contents are preserved');
 check_migration(!file_exists($old_file) && !is_dir(WP_CONTENT_DIR . '/erd-protected'), 'Legacy copy and directory are removed only after migration');
+$existing_migrated_file = $wpdb->rows[0]['protected_path'];
+check_migration(false === ERDL_Activator::is_safe_protected_file('payload.php'), 'Executable PHP files are excluded from protected storage');
+check_migration(false === ERDL_Activator::is_safe_protected_file('payload.zip'), 'Archives are excluded from protected storage');
+check_migration(true === ERDL_Activator::is_safe_protected_file('document.pdf'), 'Ordinary document files remain eligible for protected storage');
+
+$unsafe_dir  = WP_CONTENT_DIR . '/erd-protected';
+$unsafe_file = $unsafe_dir . '/payload.zip';
+mkdir($unsafe_dir);
+file_put_contents($unsafe_file, 'archive bytes');
+$wpdb->rows = array(array('id' => 9, 'protected_path' => $unsafe_file));
+check_migration(false === $migration->invoke(null, 'fixture_files'), 'Archive migration is refused');
+check_migration(file_exists($unsafe_file), 'Refused archive migration preserves the original file');
+unlink($unsafe_file);
+rmdir($unsafe_dir);
 
 $retry_dir = WP_CONTENT_DIR . '/erd-protected';
 mkdir($retry_dir);
 $retry_file = $retry_dir . '/retry.pdf';
 file_put_contents($retry_file, 'keep this copy');
-$existing_migrated_file = $wpdb->rows[0]['protected_path'];
 $wpdb->rows = array(array('id' => 3, 'protected_path' => $retry_file));
 $wpdb->fail_update = true;
 check_migration(false === $migration->invoke(null, 'fixture_files'), 'Database failure stops the migration');
