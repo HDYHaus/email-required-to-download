@@ -1,7 +1,7 @@
 {
   "version": "1.3.0",
   "archive": "email-required-to-download.zip",
-  "sha256": "51390cc424ce699ba1f22f55882fd2e54f2785e3abae200bd60d7bd225b4107b",
+  "sha256": "6580dfe7575e78e5182b79c337e83769418837f6239e0ab97eac2430053542b1",
   "files": {
     "README.md": "410160e93a1c1781ae689997f0e7482205499c7612e3a1c3c46c364d12d69d99",
     "assets/css/admin.css": "08abac16d69c480427491a4b52c12421b888dc1589dc5c5dbd9d8b5c7ccd7703",
@@ -12,14 +12,14 @@
     "blocks/email-required-download/index.asset.php": "c09d259198aa271492d9ff5bf077ea5a3b36916bbcd27ceb1510ca83352ffe13",
     "blocks/email-required-download/index.js": "748fb386fe3156dffa0ff02c07066f43a19b3989fd972efdb4510c6438e65f92",
     "email-required-to-download.php": "1ac0c13ed713e666898b0c4dec871682059dcc8b0fb8087fd471ab0a7c0cbfdd",
-    "includes/class-erd-activator.php": "06f8acc2d01b129e3d51c251179e08d1ed4ca8e466307a5f32534bd2ad4530cb",
+    "includes/class-erd-activator.php": "c5c1d4b83d7c20fdafb170d5f1971f3a5800a4cd57c0f3462bb8211e391b9820",
     "includes/class-erd-admin.php": "8acd818a8d7d20b7041bd549545057d79fcd3db6f2dbc71cb987f8d65970a10d",
     "includes/class-erd-block.php": "d0fe9eae6c8f8f64e59c75bbe089103805ea1b26725b1038d729d918d4ffb5d6",
     "includes/class-erd-frontend.php": "66698513a031f10cfefe2dd0412255bce74daaad65032b39fd9b0b6bd17f647b",
     "includes/class-erd-plugin.php": "89cec4d2cef599517478aa97bdac1b04a1e689b03a70cc2dd8023c0bbf3bee08",
-    "includes/class-erd-repository.php": "169117aa37d1891c0e00b02f29e23df99a0e25b7d7f5d5d281f5df76eabffa88",
+    "includes/class-erd-repository.php": "9fa49ee3dafa66465728ea8f488063be86e3e76128fdbe016f3cfa21b1d76754",
     "includes/class-erd-tokens.php": "a78651ed3113c317652ec585a6c1d5a9b70e6193acafb6f54d49d87bcb4dedf8",
-    "readme.txt": "c20ca2b7b42bd1ded8daad1e5ef20f05087e0b974e15660ce946ee53c384e7d7",
+    "readme.txt": "923fae7b950fbd2e4f22c44a3b7782a01ddae5a5ca203c55fe8b69560cbd44be",
     "uninstall.php": "700aa868863f9035bfa458784a34d4475c80a1afb16916300c525519f1b98af3"
   }
 }

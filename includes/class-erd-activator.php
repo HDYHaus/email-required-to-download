@@ -115,10 +115,14 @@ class ERDL_Activator {
 
 		update_option( 'erdl_settings', $settings, false );
 		$storage_ready = self::ensure_protected_directory();
-		if ( $storage_ready ) {
+		if ( $storage_ready && $tables_migrated ) {
 			$storage_ready = self::migrate_legacy_protected_files( $files_table );
+		} elseif ( ! $tables_migrated ) {
+			$storage_ready = false;
 		}
-		self::migrate_offer_files( $offers_table, $files_table );
+		if ( $tables_migrated ) {
+			self::migrate_offer_files( $offers_table, $files_table );
+		}
 		$migration_ready = $options_migrated && $tables_migrated;
 		update_option( 'erdl_migration_failed', ! $migration_ready, false );
 		update_option( 'erdl_protected_migration_failed', ! $storage_ready, false );
@@ -312,7 +316,7 @@ class ERDL_Activator {
 
 		foreach ( array_keys( $legacy_paths ) as $old_path ) {
 			$old_real_path = realpath( $old_path );
-			if ( ! $old_real_path || ! is_readable( $old_real_path ) ) {
+			if ( ! $old_real_path || ! is_readable( $old_real_path ) || ! self::is_safe_protected_file( $old_real_path ) ) {
 				return false;
 			}
 
@@ -377,6 +381,19 @@ class ERDL_Activator {
 		}
 
 		return true;
+	}
+
+	/** Reject executable content and archives before copying a file into protected storage. */
+	public static function is_safe_protected_file( $path ) {
+		$extension = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+		$blocked   = array(
+			'7z', 'apk', 'app', 'bat', 'bin', 'bz', 'bz2', 'cab', 'cgi', 'cmd', 'com', 'cpl', 'dll', 'dmg',
+			'exe', 'gz', 'hta', 'htm', 'html', 'jar', 'js', 'jse', 'jsp', 'jspx', 'mjs', 'msi', 'php', 'php3',
+			'php4', 'php5', 'php7', 'phar', 'phtml', 'pl', 'ps1', 'psm1', 'py', 'rb', 'reg', 'scf', 'sh',
+			'shtml', 'svg', 'tar', 'tgz', 'vbs', 'wasm', 'wsf', 'xhtml', 'xsl', 'xslt', 'xz', 'zip',
+		);
+
+		return '' === $extension || ! in_array( $extension, $blocked, true );
 	}
 
 	public static function is_schema_current() {
